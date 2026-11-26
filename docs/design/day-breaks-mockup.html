@@ -3,148 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TymeTrack – Mock: Tag & Pausen</title>
+<title>TymeTrack – Mock: Feierabend & Pausen</title>
 <style>
 :root {
   --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; --line: #e2e8f0;
-  --soft: #f8fafc; --em: #10b981; --em2: #059669; --em-soft: rgba(16,185,129,.12);
-  --red: #ef4444; --red2: #dc2626; --red-soft: rgba(239,68,68,.1);
-  --amber: #d97706; --amber-soft: rgba(234,179,8,.14); --gap: #94a3b8;
-  --shadow: 0 1px 3px rgba(15,23,42,.08); --r: 12px;
+  --soft: #f8fafc; --em: #10b981; --em2: #059669; --em-soft: rgba(16,185,129,.12); --em-text: #059669;
+  --red: #ef4444; --red2: #dc2626; --amber: #f59e0b; --amber-soft: rgba(245,158,11,.18); --amber-text: #b45309;
+  --gap: #94a3b8; --shadow: 0 1px 3px rgba(15,23,42,.08); --r: 12px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155;
-  --soft: #172033; --em-soft: rgba(16,185,129,.18); --red-soft: rgba(239,68,68,.18);
-  --amber: #fbbf24; --amber-soft: rgba(234,179,8,.16); --gap: #64748b; --shadow: none; color-scheme: dark; } }
+  --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155; --soft: #172033;
+  --em-soft: rgba(16,185,129,.18); --em-text: #34d399; --amber-soft: rgba(245,158,11,.2); --amber-text: #fbbf24;
+  --gap: #64748b; --shadow: none; color-scheme: dark; } }
 :root[data-theme="dark"] {
-  --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155;
-  --soft: #172033; --em-soft: rgba(16,185,129,.18); --red-soft: rgba(239,68,68,.18);
-  --amber: #fbbf24; --amber-soft: rgba(234,179,8,.16); --gap: #64748b; --shadow: none; color-scheme: dark; }
+  --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155; --soft: #172033;
+  --em-soft: rgba(16,185,129,.18); --em-text: #34d399; --amber-soft: rgba(245,158,11,.2); --amber-text: #fbbf24;
+  --gap: #64748b; --shadow: none; color-scheme: dark; }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.btn, .ib, .gaprow, .chip { font-variant-emoji: text; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
-.app { max-width: 480px; margin: 0 auto; padding: 0 16px 120px; }
-header { display: flex; align-items: center; gap: 10px; padding: 14px 0; }
-header .logo { font-weight: 700; font-size: 18px; }
-header .logo b { color: var(--em); }
-header .menu { margin-left: auto; font-size: 22px; color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+.btn, .selctl, .pchip { font-variant-emoji: text; }
 
-.card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; margin-bottom: 14px; }
+header { background: var(--card); border-bottom: 1px solid var(--line); }
+header .in { max-width: 1240px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.logo { font-weight: 700; font-size: 19px; } .logo b { color: var(--em); }
+nav { display: flex; gap: 20px; color: var(--muted); font-size: 15px; }
+@media (max-width: 700px) { nav { display: none; } }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 16px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .side { order: -1; } }
+
+.card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px; }
 .card-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .card-h h4 { margin: 0; font-size: 15px; }
 .card-h .sub { margin-left: auto; font-size: 13px; color: var(--muted); }
 
+/* calendar */
+.cal-h { text-align: center; font-size: 22px; font-weight: 700; margin: 4px 0 14px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal .wd { text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; }
+.cell { min-height: 92px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line); padding: 6px 8px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+.cell.out { opacity: .4; } .cell.we { background: var(--bg); }
+.cell.today { border: 2px solid var(--em); }
+.cell .n { font-weight: 600; }
+.cell .h { margin-top: auto; font-size: 12px; color: var(--muted); }
+.cell .mini { height: 6px; position: relative; background: var(--line); border-radius: 3px; overflow: hidden; }
+.cell .mini i { position: absolute; top: 0; bottom: 0; background: var(--em); }
+@media (max-width: 600px) { .cell { min-height: 58px; padding: 4px; } .cell .h { display: none; } .cal-h { font-size: 18px; } }
+
+/* today */
 .hours { display: flex; align-items: baseline; gap: 4px; }
 .hours .big { font-size: 22px; font-weight: 700; }
 .hours .of { color: var(--muted); }
 .hours .delta { margin-left: auto; font-size: 13px; font-weight: 600; }
-.pos { color: var(--em2); } .neg { color: var(--red2); }
-:root[data-theme="dark"] .pos { color: #34d399; }
-.bar { height: 6px; background: var(--line); border-radius: 3px; margin: 8px 0 14px; overflow: hidden; }
-.bar > div { height: 100%; background: linear-gradient(90deg, #a3e635, var(--em)); border-radius: 3px; }
-
-/* Block list */
-.blocks { display: flex; flex-direction: column; }
-.blk { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
-.blk.run { border-color: var(--em); background: var(--em-soft); }
-.blk .net { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
-.tin { font: 600 17px/1 system-ui, sans-serif; color: var(--text); background: transparent; border: 0;
-  border-bottom: 1.5px dashed var(--muted); padding: 4px 0; width: 64px; text-align: center; }
-.tin::-webkit-calendar-picker-indicator { display: none; }
-.tin:focus { outline: none; border-bottom-color: var(--em); }
-.dash { color: var(--muted); }
-.live { font: 600 13px system-ui; color: var(--em2); display: inline-flex; align-items: center; gap: 5px; padding: 0 4px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--em); animation: p 1.6s infinite; }
-@keyframes p { 50% { opacity: .3; } }
-.ib { font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-.ib.set { color: var(--text); }
-.del { width: 30px; height: 30px; border-radius: 8px; color: var(--muted); font-size: 16px; flex: none; }
-
-.gaprow { display: flex; align-items: center; gap: 8px; padding: 2px 0 2px 22px; min-height: 34px; color: var(--muted); font-size: 13px; position: relative; }
-.gaprow::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; border-left: 2px dotted var(--gap); }
-.gaprow .lbl { font-weight: 600; }
-.gaprow .x { margin-left: auto; font-size: 12px; padding: 4px 8px; border-radius: 6px; color: var(--muted); }
-.gaprow .x:active { background: var(--line); }
-
-.warn { margin-top: 10px; font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--amber-soft); color: var(--amber); }
-
-.row-actions { display: flex; gap: 8px; margin-top: 12px; }
-.btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 14px;
-  padding: 11px 10px; border-radius: 10px; min-height: 44px; }
+.pos { color: var(--em-text); } .neg { color: var(--red2); }
+.empty { color: var(--muted); font-style: italic; font-size: 14px; margin: 6px 0; }
+.actions { display: flex; gap: 8px; margin-top: 14px; }
+.btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 14px; padding: 10px 12px; border-radius: 10px; min-height: 42px; }
 .btn.primary { background: linear-gradient(135deg, var(--em), var(--em2)); color: #fff; }
 .btn.danger { background: linear-gradient(135deg, var(--red), var(--red2)); color: #fff; }
-.btn.ghost { background: var(--em-soft); color: var(--em2); }
-.btn.plain { background: var(--soft); border: 1px solid var(--line); color: var(--text); }
-:root[data-theme="dark"] .btn.ghost { color: #34d399; }
-.links { display: flex; gap: 8px; margin-top: 8px; }
-.links .btn { font-weight: 500; font-size: 13px; min-height: 38px; padding: 8px; }
+.btn.plain { background: var(--soft); border: 1px solid var(--line); }
+.btn.small { flex: none; min-height: 34px; padding: 6px 10px; font-weight: 500; font-size: 13px; }
+.status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--em-text); background: var(--em-soft); border-radius: 8px; padding: 6px 10px; margin-top: 10px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--em); animation: p 1.6s infinite; } @keyframes p { 50% { opacity: .3; } }
 
-/* Timeline variant */
-.tl { position: relative; height: 44px; border-radius: 8px; background: repeating-linear-gradient(135deg, var(--soft) 0 6px, var(--line) 6px 7px); margin-top: 4px; }
-.tl .seg { position: absolute; top: 0; bottom: 0; background: linear-gradient(135deg, var(--em), var(--em2)); border-radius: 6px; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+/* timeline */
+.tl { position: relative; height: 46px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line); user-select: none; touch-action: none; }
+.tl.edit { cursor: crosshair; height: 56px; }
+.tl .seg { position: absolute; top: 4px; bottom: 4px; background: linear-gradient(135deg, var(--em), var(--em2)); border-radius: 6px; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; pointer-events: none; }
 .tl .seg.run { background: repeating-linear-gradient(90deg, var(--em) 0 10px, #34d399 10px 20px); }
-.tl .gseg { position: absolute; top: 6px; bottom: 6px; border: 1.5px dashed var(--gap); border-radius: 6px; color: var(--muted); font-size: 11px; display: flex; align-items: center; justify-content: center; background: var(--card); overflow: hidden; }
-.tl .now { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--red); }
-.ticks { position: relative; height: 18px; font-size: 11px; color: var(--muted); }
+.tl .gseg { position: absolute; top: 10px; bottom: 10px; border: 1.5px dashed var(--gap); border-radius: 6px; color: var(--muted); font-size: 11px; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; pointer-events: none; }
+.tl.edit .gseg { cursor: pointer; }
+.tl .sel { position: absolute; top: 0; bottom: 0; border-radius: 6px; border: 2px solid var(--amber); background: repeating-linear-gradient(135deg, var(--amber-soft) 0 6px, transparent 6px 12px), var(--card); color: var(--amber-text); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; pointer-events: none; }
+.tl .now { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--red); pointer-events: none; }
+.ticks { position: relative; height: 18px; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .ticks span { position: absolute; transform: translateX(-50%); }
-.tl-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.hint { font-size: 12px; color: var(--muted); }
 
-/* Week */
-.wk { display: flex; flex-direction: column; }
-.wk button { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-top: 1px solid var(--line); text-align: left; }
-.wk button:first-child { border-top: 0; }
-.wk .d { width: 64px; font-weight: 600; }
-.wk .d.today { color: var(--em2); }
-.wk .mini { flex: 1; height: 8px; position: relative; background: var(--soft); border-radius: 4px; overflow: hidden; }
-.wk .mini i { position: absolute; top: 0; bottom: 0; background: var(--em); border-radius: 3px; }
-.wk .h { width: 62px; text-align: right; font-size: 13px; }
-.wk .chev { color: var(--muted); }
-.missing { color: var(--muted); font-style: italic; }
+/* modal */
+.scrim { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
+.modal { background: var(--card); width: 100%; max-width: 600px; border-radius: 14px; padding: 20px 22px; max-height: 92vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+@media (max-width: 600px) {
+  .scrim { align-items: flex-end; padding: 0; }
+  .modal { border-radius: 16px 16px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+}
+.mh { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.mh h3 { margin: 0; font-size: 18px; }
+.mh .x { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); }
+.times { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.times label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.times input { font: 600 18px system-ui; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--text); width: 120px; }
+.times .round { font-size: 12px; color: var(--muted); align-self: flex-end; padding-bottom: 10px; }
+.q { font-weight: 600; margin: 18px 0 8px; }
+.seg3 { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+.seg3 button { flex: 1; padding: 9px 6px; font-size: 14px; border-left: 1px solid var(--line); }
+.seg3 button:first-child { border-left: 0; }
+.seg3 button.on { background: var(--em); color: #fff; font-weight: 600; }
+.selctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding: 10px; border-radius: 10px; background: var(--amber-soft); }
+.selctl .lbl { font-weight: 700; color: var(--amber-text); margin-right: auto; }
+.selctl .grp { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.selctl .grp button { width: 34px; height: 32px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-weight: 700; color: var(--text); }
+.pauses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pchip { font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1.5px dashed var(--gap); color: var(--muted); }
+.sum { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sum b { font-size: 16px; }
+.mf { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.mf .btn { flex: none; min-width: 130px; }
+@media (max-width: 600px) { .mf .btn { flex: 1; min-width: 0; } }
 
-/* Sheets */
-.scrim { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
-.sheet { background: var(--card); width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px)); max-height: 88vh; overflow: auto; animation: up .18s ease-out; }
-@keyframes up { from { transform: translateY(30px); opacity: .5; } }
-.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 10px; }
-.sheet h3 { margin: 0 0 4px; font-size: 17px; }
-.sheet .note { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
-.fields { display: flex; gap: 12px; align-items: flex-end; margin: 8px 0 12px; }
-.fields label { flex: 1; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-.fields input { font: 600 20px system-ui; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); color: var(--text); width: 100%; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); font-weight: 600; font-size: 14px; min-height: 38px; }
-.chip.on { background: var(--em); border-color: var(--em); color: #fff; }
-.preview { font-size: 13px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 12px; }
-.preview b { font-weight: 600; }
-.err { color: var(--red2); }
-
-/* Toast */
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 40; box-shadow: 0 4px 16px rgba(0,0,0,.25); max-width: calc(100% - 32px); }
 :root[data-theme="dark"] .toast { background: #e2e8f0; color: #0f172a; }
 
-/* Mock controls */
-.mockbar { background: repeating-linear-gradient(135deg, #fef3c7 0 10px, #fde68a 10px 20px); color: #78350f; border-radius: 10px; padding: 10px 12px; margin: 10px 0 14px; font-size: 13px; }
-.mockbar .t { font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; }
-.mockbar .grp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
-.mockbar .grp > span { width: 100%; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; opacity: .8; }
-.mockbar button { background: rgba(255,255,255,.75); border: 1px solid #d97706; border-radius: 6px; padding: 4px 8px; font-size: 12px; color: #78350f; }
+.mockbar { background: repeating-linear-gradient(135deg, #fef3c7 0 10px, #fde68a 10px 20px); color: #78350f; border-radius: 10px; padding: 8px 12px; margin-bottom: 16px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.mockbar b { margin-right: 4px; }
+.mockbar .g { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.mockbar button { background: rgba(255,255,255,.75); border: 1px solid #d97706; border-radius: 6px; padding: 3px 8px; font-size: 12px; color: #78350f; }
 .mockbar button.on { background: #78350f; color: #fff; }
-.mockbar .rec::after { content: " ★"; }
 </style>
 </head>
 <body>
-<div class="app">
-  <header><span class="logo">⏱ Tyme<b>Track</b></span><span class="menu">☰</span></header>
-
+<header><div class="in"><span class="logo">⏱ Tyme<b>Track</b></span>
+  <nav><span>Zeitplan</span><span>Zeiteinträge</span><span>Abwesenheiten</span><span>Feiertage</span></nav></div></header>
+<div class="wrap">
   <div class="mockbar" id="mockbar"></div>
-  <div id="today"></div>
-  <div id="week"></div>
+  <div class="grid">
+    <div class="main"><div class="card" id="cal"></div></div>
+    <div class="side" id="side"></div>
+  </div>
 </div>
-<div id="sheets"></div>
+<div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -152,303 +143,272 @@ header .menu { margin-left: auto; font-size: 22px; color: var(--muted); }
 const toM = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const toT = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const dur = m => { const s = m < 0 ? '−' : ''; m = Math.abs(Math.round(m)); return s + Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+const floor5 = m => Math.floor(m / 5) * 5;
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const STD = { s: toM('12:00'), e: toM('12:30') };   // default break, would come from Zeitplan
+const TARGET = 480;
+const TODAY = 26;
+const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const dayLabel = d => { const wd = WD[(d + 5) % 7]; return `${wd}, ${d}. Nov.`; };   // Nov 1 2026 = Sunday
 
 // ---------- state (made-up data) ----------
-const TODAY = 'do';
-const S = {
-  now: toM('14:20'),
-  variant: 'list',           // 'list' (recommended) | 'timeline'
-  mode: 'running',           // idle | running | paused | done   (only for today)
-  pauseSince: null,
-  days: {},
-  sheets: [],
-};
+const S = { now: 0, preset: '', days: {}, modal: null };
 function preset(name) {
   S.days = {
-    mo: { label: 'Mo, 23. Nov.', short: 'Mo', target: 480, blocks: [{ s: 450, e: 960, b: 30 }] },
-    di: { label: 'Di, 24. Nov.', short: 'Di', target: 480, blocks: [{ s: 435, e: 880, b: 30 }] },
-    mi: { label: 'Mi, 25. Nov.', short: 'Mi', target: 480, blocks: [{ s: 510, e: 780, b: 30 }, { s: 915, e: 1050, b: 0 }] },
-    do: { label: 'Do, 26. Nov.', short: 'Do', target: 480, blocks: [] },
-    fr: { label: 'Fr, 27. Nov.', short: 'Fr', target: 480, blocks: [], future: true },
+    23: [{ s: toM('07:30'), e: toM('12:00') }, { s: toM('12:30'), e: toM('16:00') }],
+    24: [{ s: toM('07:15'), e: toM('11:45') }, { s: toM('12:15'), e: toM('15:40') }],
+    25: [{ s: toM('08:30'), e: toM('13:00') }, { s: toM('15:15'), e: toM('17:30') }],
+    26: [],
   };
-  const d = S.days[TODAY];
-  S.pauseSince = null;
-  if (name === 'idle') { S.now = toM('08:05'); S.mode = 'idle'; }
-  if (name === 'running') { S.now = toM('14:20'); S.mode = 'running'; d.blocks = [{ s: toM('08:15'), e: null, b: 0 }]; }
-  if (name === 'paused') { S.now = toM('12:40'); S.mode = 'paused'; S.pauseSince = toM('12:05'); d.blocks = [{ s: toM('08:15'), e: toM('12:05'), b: 0 }]; }
-  if (name === 'done') { S.now = toM('17:45'); S.mode = 'done'; d.blocks = [{ s: toM('08:15'), e: toM('12:00'), b: 0 }, { s: toM('13:30'), e: toM('17:40'), b: 0 }]; }
-  S.preset = name;
+  S.preset = name; S.modal = null;
+  if (name === 'morning') S.now = toM('08:04');
+  if (name === 'running') { S.now = toM('16:57'); S.days[26] = [{ s: toM('08:00'), e: null }]; }
+  if (name === 'done') { S.now = toM('17:20'); S.days[26] = [{ s: toM('08:00'), e: toM('12:00') }, { s: toM('12:30'), e: toM('16:55') }]; }
 }
 preset('running');
 
-const endOf = (k, blk) => blk.e ?? (k === TODAY ? S.now : blk.s);
-function netOf(k) { return S.days[k].blocks.reduce((a, x) => a + Math.max(0, endOf(k, x) - x.s - x.b), 0); }
-function pauseOf(k) {
-  const bl = S.days[k].blocks; let p = bl.reduce((a, x) => a + x.b, 0);
-  for (let i = 1; i < bl.length; i++) p += bl[i].s - endOf(k, bl[i - 1]);
-  if (k === TODAY && S.mode === 'paused') p += S.now - S.pauseSince;
-  return p;
-}
+const endOf = (d, b) => b.e ?? (d === TODAY ? S.now : b.s);
+const netOf = (d, blocks = S.days[d] || []) => blocks.reduce((a, b) => a + Math.max(0, endOf(d, b) - b.s), 0);
+const running = () => (S.days[TODAY] || []).some(b => b.e === null);
 
-// ---------- rendering ----------
-function render() {
-  renderMockbar(); renderToday(); renderWeek(); renderSheets();
+// ---------- timeline ----------
+function tlRange(blocks, d, extra) {
+  const pts = blocks.flatMap(b => [b.s, endOf(d, b)]).concat(extra || []);
+  const lo = Math.floor((Math.min(toM('07:00'), ...pts)) / 60) * 60;
+  const hi = Math.ceil((Math.max(toM('18:00'), ...pts)) / 60) * 60;
+  return { lo, hi };
 }
-function renderMockbar() {
-  const b = (on, act, txt, cls = '') => `<button class="${on ? 'on' : ''} ${cls}" data-act="${act}">${txt}</button>`;
-  $('#mockbar').innerHTML = `
-    <div class="t"><span>Mock-Steuerung</span><span>Uhrzeit ${toT(S.now)}</span></div>
-    <div class="grp"><span>Tagesansicht</span>
-      ${b(S.variant === 'list', 'v:list', 'A · Liste', 'rec')}${b(S.variant === 'timeline', 'v:timeline', 'B · Zeitstrahl')}</div>
-    <div class="grp"><span>Zustand heute</span>
-      ${b(S.preset === 'idle', 'p:idle', 'Noch nicht da')}${b(S.preset === 'running', 'p:running', 'Läuft seit 08:15')}
-      ${b(S.preset === 'paused', 'p:paused', 'In Pause')}${b(S.preset === 'done', 'p:done', 'Feierabend')}</div>
-    <div class="grp"><span>Zeit / Darstellung</span>
-      ${b(false, 'clock', 'Uhr +15 min')}${b(false, 'theme', 'Hell/Dunkel')}</div>`;
-}
-
-function dayBody(k) {
-  const d = S.days[k], isToday = k === TODAY;
-  const net = netOf(k), delta = net - d.target;
-  let h = `<div class="hours"><span class="big">${dur(net)}</span><span class="of">/ ${d.target / 60}h</span>
-    <span class="delta ${delta >= 0 ? 'pos' : 'neg'}">${delta >= 0 ? '+' : ''}${dur(delta)}</span></div>
-    <div class="bar"><div style="width:${Math.min(100, net / d.target * 100)}%"></div></div>`;
-  if (!d.blocks.length) {
-    h += `<p class="missing" style="margin:4px 0">Noch keine Zeit erfasst</p>`;
-  } else {
-    h += S.variant === 'timeline' ? timeline(k) : blockList(k);
-  }
-  // legal minimum break hint
-  const need = net > 540 ? 45 : net > 360 ? 30 : 0, have = pauseOf(k);
-  if (need && have < need) h += `<div class="warn">⚠ Ab ${need === 45 ? '9' : '6'} h Arbeit sind ${need} min Pause vorgeschrieben – erfasst: ${have} min</div>`;
-  return h;
-}
-
-function blockList(k) {
-  const d = S.days[k]; let h = '<div class="blocks">';
-  d.blocks.forEach((x, i) => {
-    if (i > 0) {
-      const g = x.s - endOf(k, d.blocks[i - 1]);
-      h += `<div class="gaprow">⏸ <span class="lbl">Pause ${dur(g)}</span><button class="x" data-act="merge:${k}:${i}">✕ entfernen</button></div>`;
-    }
-    const run = x.e === null;
-    h += `<div class="blk ${run ? 'run' : ''}">
-      <input class="tin" type="time" value="${toT(x.s)}" data-time="${k}:${i}:s" aria-label="Beginn">
-      <span class="dash">–</span>
-      ${run ? `<span class="live"><span class="dot"></span>läuft</span>` : `<input class="tin" type="time" value="${toT(x.e)}" data-time="${k}:${i}:e" aria-label="Ende">`}
-      <button class="ib ${x.b ? 'set' : ''}" data-act="inner:${k}:${i}" title="Pause innerhalb des Blocks">${x.b ? '⏸ ' + x.b + ' min' : '⏸ +'}</button>
-      <span class="net">${dur(endOf(k, x) - x.s - x.b)}</span>
-      <button class="del" data-act="del:${k}:${i}" aria-label="Block löschen">🗑</button>
-    </div>`;
+function timeline({ d, blocks, sel, edit, showNow }) {
+  const { lo, hi } = tlRange(blocks, d, sel ? [sel.s, sel.e] : []);
+  const pct = m => ((m - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  const w = (a, b) => ((b - a) / (hi - lo) * 100).toFixed(2) + '%';
+  let h = `<div class="tl ${edit ? 'edit' : ''}" ${edit ? `data-tl="${lo}:${hi}"` : ''}>`;
+  // preview the pending pause as a real gap, so the blocks show their resulting times
+  if (sel) blocks = blocks.flatMap(b => {
+    const e = endOf(d, b);
+    if (sel.s >= e || sel.e <= b.s) return [b];
+    return [{ s: b.s, e: sel.s }, { s: sel.e, e: b.e }].filter(x => (x.e ?? e) > x.s);
   });
-  if (k === TODAY && S.mode === 'paused') h += `<div class="gaprow">⏸ <span class="lbl">Pause seit ${toT(S.pauseSince)} · ${dur(S.now - S.pauseSince)}</span></div>`;
+  blocks.forEach((b, i) => {
+    const a = i > 0 ? endOf(d, blocks[i - 1]) : null;
+    if (i > 0 && !(sel && a === sel.s && b.s === sel.e)) h += `<div class="gseg" style="left:${pct(a)};width:${w(a, b.s)}">${dur(b.s - a).replace('0h ', '')}</div>`;
+    const e = endOf(d, b);
+    h += `<div class="seg ${b.e === null ? 'run' : ''}" style="left:${pct(b.s)};width:${w(b.s, e)}">${toT(b.s)}–${b.e === null ? '…' : toT(e)}</div>`;
+  });
+  if (sel) h += `<div class="sel" style="left:${pct(sel.s)};width:${w(sel.s, sel.e)}">${sel.e - sel.s}′</div>`;
+  if (showNow) h += `<div class="now" style="left:${pct(S.now)}"></div>`;
+  h += '</div><div class="ticks">';
+  for (let t = lo; t <= hi; t += 120) h += `<span style="left:${pct(t)}">${t / 60}</span>`;
   return h + '</div>';
 }
 
-function timeline(k) {
-  const d = S.days[k];
-  const lo = Math.min(360, ...d.blocks.map(x => x.s)) - 30, hi = Math.max(1140, ...d.blocks.map(x => endOf(k, x))) + 30;
-  const pct = m => ((m - lo) / (hi - lo) * 100).toFixed(2) + '%';
-  const w = (a, b) => ((b - a) / (hi - lo) * 100).toFixed(2) + '%';
-  let h = '<div class="tl">';
-  d.blocks.forEach((x, i) => {
-    if (i > 0) { const a = endOf(k, d.blocks[i - 1]); h += `<button class="gseg" style="left:${pct(a)};width:${w(a, x.s)}" data-act="gap:${k}:${i}">${dur(x.s - a)}</button>`; }
-    const e = endOf(k, x);
-    h += `<button class="seg ${x.e === null ? 'run' : ''}" style="left:${pct(x.s)};width:${w(x.s, e)}" data-act="edit:${k}:${i}">${toT(x.s)}–${x.e === null ? '…' : toT(e)}</button>`;
+// ---------- page ----------
+function render() { renderMockbar(); renderCal(); renderSide(); renderModal(); }
+function renderMockbar() {
+  const b = (on, act, t) => `<button class="${on ? 'on' : ''}" data-act="${act}">${t}</button>`;
+  $('#mockbar').innerHTML = `<b>Mock</b>
+    <span class="g">Zustand: ${b(S.preset === 'morning', 'p:morning', 'Morgens, noch nicht da')}${b(S.preset === 'running', 'p:running', 'Läuft seit 08:00')}${b(S.preset === 'done', 'p:done', 'Feierabend erfasst')}</span>
+    <span class="g">Uhr ${toT(S.now)} ${b(false, 'clock:-60', '−1 h')}${b(false, 'clock:7', '+7 min')}${b(false, 'clock:60', '+1 h')}</span>
+    <span class="g">${b(false, 'theme', 'Hell/Dunkel')}</span>`;
+}
+function renderCal() {
+  let h = `<div class="cal-h">November 2026</div><div class="cal">${WD.map(w => `<div class="wd">${w}</div>`).join('')}`;
+  const cells = [];
+  for (let d = 26; d <= 31; d++) cells.push({ n: d, out: true });
+  for (let d = 1; d <= 30; d++) cells.push({ n: d });
+  for (let d = 1; cells.length % 7; d++) cells.push({ n: d, out: true });
+  cells.forEach((c, i) => {
+    const we = i % 7 >= 5, bl = !c.out && S.days[c.n];
+    const bars = (bl || []).map(b => `<i style="left:${((b.s - 360) / 720 * 100).toFixed(1)}%;width:${((endOf(c.n, b) - b.s) / 720 * 100).toFixed(1)}%"></i>`).join('');
+    h += `<button class="cell ${c.out ? 'out' : ''} ${we ? 'we' : ''} ${!c.out && c.n === TODAY ? 'today' : ''}" data-act="${c.out ? 'noop' : 'day:' + c.n}">
+      <span class="n">${c.n}</span>${bl && bl.length ? `<span class="mini">${bars}</span><span class="h">${dur(netOf(c.n))}</span>` : ''}</button>`;
   });
-  if (k === TODAY && S.mode !== 'done' && S.mode !== 'idle') h += `<div class="now" style="left:${pct(S.now)}"></div>`;
-  h += '</div><div class="ticks">';
-  for (let t = Math.ceil(lo / 120) * 120; t <= hi; t += 120) h += `<span style="left:${pct(t)}">${t / 60}</span>`;
-  return h + '</div><div class="tl-hint">Block oder Lücke antippen zum Ändern</div>';
+  $('#cal').innerHTML = h + '</div>';
+}
+function renderSide() {
+  const bl = S.days[TODAY], net = netOf(TODAY), delta = net - TARGET, run = running();
+  let h = `<div class="card"><div class="card-h"><h4>📅 Heute</h4><span class="sub">${dayLabel(TODAY)}</span></div>
+    <div class="hours"><span class="big">${dur(net)}</span><span class="of">/ 8h</span>
+    ${bl.length ? `<span class="delta ${delta >= 0 ? 'pos' : 'neg'}">${delta >= 0 ? '+' : ''}${dur(delta)}</span>` : ''}</div>`;
+  h += bl.length ? `<div style="margin-top:10px">${timeline({ d: TODAY, blocks: bl, showNow: run })}</div>` : `<p class="empty">Noch nicht eingestempelt</p>`;
+  if (run) h += `<div class="status"><span class="dot"></span>Läuft seit ${toT(bl.at(-1).s)}</div>`;
+  h += `<div class="actions">`;
+  if (run) h += `<button class="btn danger" data-act="finish">Feierabend</button>`;
+  else h += `<button class="btn primary" data-act="clockin">▶ Einstempeln <span style="font-weight:400;opacity:.85">(${toT(floor5(S.now))})</span></button>`;
+  h += `</div>`;
+  if (bl.length) h += `<div class="actions" style="margin-top:8px"><button class="btn plain small" data-act="day:${TODAY}">✎ Tag bearbeiten</button></div>`;
+  $('#side').innerHTML = h + `</div>
+    <div class="card"><div class="card-h"><h4>Diese Woche</h4><span class="sub">KW 48</span></div>
+    <div class="hours"><span class="big">${dur([23, 24, 25, 26].reduce((a, d) => a + netOf(d), 0))}</span><span class="of">/ 40h</span></div></div>`;
 }
 
-function todayActions() {
-  const m = S.mode;
-  let h = '<div class="row-actions">';
-  if (m === 'idle') h += `<button class="btn primary" data-act="clockin">▶ Einstempeln</button>`;
-  if (m === 'running') h += `<button class="btn ghost" data-act="pause">⏸ Pause</button><button class="btn danger" data-act="clockout">⏹ Ausstempeln</button>`;
-  if (m === 'paused') h += `<button class="btn primary" data-act="resume">▶ Weiter</button><button class="btn plain" data-act="finish">Feierabend</button>`;
-  h += '</div>';
-  if (m !== 'idle' || S.days[TODAY].blocks.length) h += `<div class="links">
-    <button class="btn plain" data-act="addpause:${TODAY}">⏸ Pause nachtragen</button>
-    <button class="btn plain" data-act="addblock:${TODAY}">＋ Block</button></div>`;
-  else h += `<div class="links"><button class="btn plain" data-act="addblock:${TODAY}">＋ Zeit nachtragen</button></div>`;
-  return h;
+// ---------- modal ----------
+// draft: { kind: 'finish'|'day', d, blocks, sel, selFrom: null|'gap'|'std', choice, start, end }
+function openFinish() {
+  const bl = S.days[TODAY].map(b => ({ ...b }));
+  const end = floor5(S.now);
+  bl.at(-1).e = end;
+  const hasGap = bl.length > 1;
+  const m = { kind: 'finish', d: TODAY, blocks: bl, raw: S.now, choice: hasGap ? 'none' : 'std', sel: null };
+  if (!hasGap) applyChoice(m);
+  S.modal = m;
+}
+function openDay(d) {
+  const bl = (S.days[d] || []).map(b => ({ ...b }));
+  const m = { kind: 'day', d, blocks: bl, sel: null, choice: null };
+  if (!bl.length) { m.blocks = [{ s: toM('08:00'), e: toM('16:30') }]; m.isNew = true; m.choice = 'std'; applyChoice(m); }
+  S.modal = m;
+}
+function applyChoice(m) {
+  if (m.choice === 'none') m.sel = null;
+  if (m.choice === 'std') m.sel = fitsBlock(m, STD) ? { ...STD } : null;
+  if (m.choice === 'custom' && !m.sel) m.sel = null;
+}
+const blockOf = (m, t) => m.blocks.findIndex(b => t >= b.s && t < endOf(m.d, b));
+function fitsBlock(m, sel) {
+  const i = blockOf(m, sel.s); if (i < 0) return false;
+  const b = m.blocks[i];
+  return sel.e <= endOf(m.d, b) && !(sel.s === b.s && sel.e === endOf(m.d, b));
+}
+function clampSel(m, sel) {
+  const i = blockOf(m, sel.s); if (i < 0) return null;
+  const b = m.blocks[i], e = endOf(m.d, b);
+  sel.e = Math.min(sel.e, e); sel.s = Math.max(sel.s, b.s);
+  if (sel.e - sel.s < 5 || (sel.s === b.s && sel.e === e)) return null;
+  return sel;
+}
+function commitSel(m) {
+  const sel = m.sel; if (!sel) return;
+  const i = blockOf(m, sel.s); const b = m.blocks[i];
+  if (sel.s === b.s) b.s = sel.e;
+  else if (sel.e === b.e) b.e = sel.s;
+  else { m.blocks.splice(i + 1, 0, { s: sel.e, e: b.e }); b.e = sel.s; }
+  m.sel = null; m.selFrom = null;
+}
+function pauseTotal(m) {
+  let p = 0; for (let i = 1; i < m.blocks.length; i++) p += m.blocks[i].s - m.blocks[i - 1].e;
+  return p + (m.sel ? m.sel.e - m.sel.s : 0);
 }
 
-function renderToday() {
-  const d = S.days[TODAY];
-  $('#today').innerHTML = `<div class="card">
-    <div class="card-h"><h4>📅 Heute</h4><span class="sub">${d.label}</span></div>
-    ${dayBody(TODAY)}${todayActions()}</div>`;
-}
-
-function renderWeek() {
-  const keys = ['mo', 'di', 'mi', 'do', 'fr'];
-  const tot = keys.reduce((a, k) => a + netOf(k), 0);
-  let h = `<div class="card"><div class="card-h"><h4>Diese Woche</h4><span class="sub">${dur(tot)} / 40h</span></div><div class="wk">`;
-  keys.forEach(k => {
-    const d = S.days[k];
-    const bars = d.blocks.map(x => `<i style="left:${((x.s - 360) / 720 * 100).toFixed(1)}%;width:${((endOf(k, x) - x.s) / 720 * 100).toFixed(1)}%"></i>`).join('');
-    h += `<button data-act="${d.future ? 'noop' : 'day:' + k}"><span class="d ${k === TODAY ? 'today' : ''}">${d.short}</span>
-      <span class="mini">${bars}</span>
-      <span class="h">${d.future ? '<span class="missing">–</span>' : d.blocks.length ? dur(netOf(k)) : '<span class="missing">fehlt</span>'}</span>
-      <span class="chev">${d.future ? '' : '›'}</span></button>`;
-  });
-  $('#week').innerHTML = h + '</div></div>';
-}
-
-// ---------- sheets ----------
-function openSheet(s) { S.sheets.push(s); renderSheets(); }
-function closeSheet() { S.sheets.pop(); render(); }
-function renderSheets() {
-  const s = S.sheets[S.sheets.length - 1];
-  if (!s) { $('#sheets').innerHTML = ''; return; }
-  $('#sheets').innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog"><div class="grab"></div>${sheetBody(s)}</div></div>`;
-}
-
-function sheetBody(s) {
-  const d = S.days[s.k];
-  if (s.type === 'day') return `<h3>${d.label}</h3>${dayBody(s.k)}
-    <div class="links"><button class="btn plain" data-act="addpause:${s.k}">⏸ Pause nachtragen</button><button class="btn plain" data-act="addblock:${s.k}">＋ Block</button></div>
-    <div class="row-actions"><button class="btn primary" data-act="close">Fertig</button></div>`;
-
-  if (s.type === 'pause') {
-    const r = splitCheck(s);
-    const chip = n => `<button class="chip ${s.to - s.from === n ? 'on' : ''}" data-act="plen:${n}">${n < 60 ? n + ' min' : n / 60 + ' h'}</button>`;
-    return `<h3>Pause nachtragen</h3><p class="note">${d.label} · Der Block wird an dieser Stelle geteilt.</p>
-      <div class="fields"><label>von<input type="time" value="${toT(s.from)}" data-pf="from"></label>
-      <label>bis<input type="time" value="${toT(s.to)}" data-pf="to"></label></div>
-      <div class="chips">${[15, 30, 45, 60, 120].map(chip).join('')}</div>
-      <div class="preview">${r.err ? `<span class="err">${r.err}</span>` : r.text}</div>
-      <div class="row-actions"><button class="btn plain" data-act="close">Abbrechen</button>
-      <button class="btn primary" data-act="savepause" ${r.err ? 'disabled style="opacity:.5"' : ''}>Pause speichern</button></div>`;
+function renderModal() {
+  const m = S.modal;
+  if (!m) { $('#modal').innerHTML = ''; return; }
+  const bl = m.blocks, start = bl[0].s, end = bl.at(-1).e;
+  const pause = pauseTotal(m), net = netOf(m.d, bl) - (m.sel ? m.sel.e - m.sel.s : 0);
+  let h = `<div class="mh"><h3>${m.kind === 'finish' ? 'Feierabend' : m.isNew ? 'Zeit erfassen · ' + dayLabel(m.d) : dayLabel(m.d)}</h3><button class="x" data-act="close">✕</button></div>
+    <div class="times">
+      <label>Beginn<input type="time" step="300" value="${toT(start)}" data-edge="s"></label>
+      <label>Ende<input type="time" step="300" value="${toT(end)}" data-edge="e"></label>
+      ${m.kind === 'finish' && m.raw !== end ? `<span class="round">jetzt ${toT(m.raw)} → abgerundet auf ${toT(end)}</span>` : ''}
+    </div>`;
+  if (m.kind === 'finish' || m.isNew) {
+    const hasGap = bl.length > 1;
+    h += `<div class="q">${hasGap ? 'Weitere Pause heute?' : 'Pause heute?'}</div>
+      <div class="seg3">
+        <button class="${m.choice === 'none' ? 'on' : ''}" data-act="choice:none">${hasGap ? 'Keine weitere' : 'Keine'}</button>
+        <button class="${m.choice === 'std' ? 'on' : ''}" data-act="choice:std">Standard ${toT(STD.s)}–${toT(STD.e)}</button>
+        <button class="${m.choice === 'custom' ? 'on' : ''}" data-act="choice:custom">Eigene</button></div>`;
   }
-  if (s.type === 'inner') {
-    const x = d.blocks[s.i];
-    return `<h3>Pause im Block</h3><p class="note">${toT(x.s)}–${x.e === null ? 'jetzt' : toT(x.e)} · kurze Pause, ohne den Block zu teilen</p>
-      <div class="chips">${[0, 15, 30, 45, 60].map(n => `<button class="chip ${x.b === n ? 'on' : ''}" data-act="setinner:${n}">${n ? n + ' min' : 'keine'}</button>`).join('')}</div>`;
+  h += timeline({ d: m.d, blocks: bl, sel: m.sel, edit: true });
+  h += `<div class="hint">${m.sel ? 'Andere Stelle anklicken oder ziehen, um die Pause zu verschieben.' : 'Auf die Leiste klicken (30 min) oder ziehen, um eine Pause zu markieren. Vorhandene Pause anklicken zum Ändern.'}</div>`;
+  if (m.sel) {
+    h += `<div class="selctl"><span class="lbl">Pause ${toT(m.sel.s)}–${toT(m.sel.e)} · ${m.sel.e - m.sel.s} min</span>
+      <span class="grp">Dauer <button data-act="len:-15">−</button><button data-act="len:15">+</button></span>
+      <span class="grp">verschieben <button data-act="mv:-15">‹</button><button data-act="mv:15">›</button></span>
+      ${m.kind === 'day' && !m.isNew ? `<button class="btn plain small" data-act="commit">✓ übernehmen</button>` : ''}
+      <button class="btn plain small" data-act="drop">${m.selFrom === 'gap' ? '🗑 Pause entfernen' : '✕'}</button></div>`;
   }
-  if (s.type === 'edit') {
-    const x = d.blocks[s.i];
-    return `<h3>Arbeitsblock</h3>
-      <div class="fields"><label>von<input type="time" value="${toT(x.s)}" data-time="${s.k}:${s.i}:s"></label>
-      <label>bis${x.e === null ? '<input value="läuft" disabled>' : `<input type="time" value="${toT(x.e)}" data-time="${s.k}:${s.i}:e">`}</label></div>
-      <p class="note">Pause im Block</p>
-      <div class="chips">${[0, 15, 30, 45].map(n => `<button class="chip ${x.b === n ? 'on' : ''}" data-act="setinner2:${n}">${n ? n + ' min' : 'keine'}</button>`).join('')}</div>
-      <div class="row-actions"><button class="btn plain" data-act="del:${s.k}:${s.i}">🗑 Löschen</button><button class="btn primary" data-act="close">Fertig</button></div>`;
-  }
-  if (s.type === 'gap') {
-    const a = endOf(s.k, d.blocks[s.i - 1]), b = d.blocks[s.i].s;
-    return `<h3>Pause ${toT(a)}–${toT(b)}</h3><p class="note">${dur(b - a)} · Lücke zwischen zwei Blöcken</p>
-      <div class="fields"><label>von<input type="time" value="${toT(a)}" data-time="${s.k}:${s.i - 1}:e"></label>
-      <label>bis<input type="time" value="${toT(b)}" data-time="${s.k}:${s.i}:s"></label></div>
-      <div class="row-actions"><button class="btn plain" data-act="merge:${s.k}:${s.i}">Pause entfernen</button><button class="btn primary" data-act="close">Fertig</button></div>`;
-  }
-  if (s.type === 'confirm') return `<h3>Block ${toT(d.blocks[s.i].s)}–${d.blocks[s.i].e === null ? 'jetzt' : toT(d.blocks[s.i].e)} löschen?</h3>
-      <p class="note">Die Zeit zählt danach nicht mehr.</p>
-      <div class="row-actions"><button class="btn plain" data-act="close">Behalten</button><button class="btn danger" data-act="confirmdel">Löschen</button></div>`;
-  if (s.type === 'block') return `<h3>Block nachtragen</h3><p class="note">${d.label}</p>
-      <div class="fields"><label>von<input type="time" value="${toT(s.from)}" data-bf="from"></label><label>bis<input type="time" value="${toT(s.to)}" data-bf="to"></label></div>
-      <div class="preview">${blockErr(s) ? `<span class="err">${blockErr(s)}</span>` : 'Neuer Block: <b>' + dur(s.to - s.from) + '</b>'}</div>
-      <div class="row-actions"><button class="btn plain" data-act="close">Abbrechen</button><button class="btn primary" data-act="saveblock" ${blockErr(s) ? 'disabled style="opacity:.5"' : ''}>Speichern</button></div>`;
-  return '';
+  if (bl.length > 1) h += `<div class="pauses">${bl.slice(1).map((b, i) => `<span class="pchip">Pause ${toT(bl[i].e)}–${toT(b.s)}</span>`).join('')}</div>`;
+  h += `<div class="sum"><span>Arbeitszeit <b>${dur(net)}</b></span><span>Pause <b>${pause < 60 ? pause + ' min' : dur(pause)}</b></span>
+    <span class="${net - TARGET >= 0 ? 'pos' : 'neg'}">${net - TARGET >= 0 ? '+' : ''}${dur(net - TARGET)} zum Soll</span></div>
+    <div class="mf"><button class="btn plain" data-act="close">Abbrechen</button>
+    <button class="btn ${m.kind === 'finish' ? 'danger' : 'primary'}" data-act="save">${m.kind === 'finish' ? 'Feierabend speichern' : 'Speichern'}</button></div>`;
+  $('#modal').innerHTML = `<div class="scrim" data-act="scrim"><div class="modal" role="dialog">${h}</div></div>`;
 }
 
-function splitCheck(s) {
-  const k = s.k, bl = S.days[k].blocks;
-  if (s.to <= s.from) return { err: '„bis“ muss nach „von“ liegen.' };
-  const i = bl.findIndex(x => s.from > x.s && s.to < endOf(k, x));
-  if (i < 0) return { err: 'Liegt nicht innerhalb eines Arbeitsblocks.' };
-  const x = bl[i], run = x.e === null;
-  return { i, text: `<b>${toT(x.s)}–${run ? 'läuft' : toT(x.e)}</b> wird zu<br><b>${toT(x.s)}–${toT(s.from)}</b> · Pause ${dur(s.to - s.from)} · <b>${toT(s.to)}–${run ? 'läuft' : toT(x.e)}</b>` +
-    (x.b ? `<br><span style="color:var(--muted)">Die ${x.b} min Pause im Block entfallen.</span>` : '') };
-}
-function blockErr(s) {
-  if (s.to <= s.from) return '„bis“ muss nach „von“ liegen.';
-  if (S.days[s.k].blocks.some(x => s.from < endOf(s.k, x) && s.to > x.s)) return 'Überschneidet sich mit einem vorhandenen Block.';
-  return '';
-}
-
-// ---------- actions ----------
-function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 1800); }
+// ---------- interaction ----------
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2200); }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
-  const [a, p1, p2] = el.dataset.act.split(':');
+  const [a, p] = el.dataset.act.split(':');
   if (a === 'scrim' && e.target !== el) return;
-  const top = S.sheets[S.sheets.length - 1];
-  const today = S.days[TODAY];
+  const m = S.modal;
   switch (a) {
-    case 'v': S.variant = p1; break;
-    case 'p': preset(p1); S.sheets = []; break;
-    case 'clock': S.now = Math.min(S.now + 15, 23 * 60 + 45); break;
-    case 'theme': {
-      const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      r.dataset.theme = dark ? 'light' : 'dark'; break; }
-    case 'clockin': today.blocks.push({ s: S.now, e: null, b: 0 }); S.mode = 'running'; toast('Eingestempelt ' + toT(S.now)); break;
-    case 'pause': today.blocks.at(-1).e = S.now; S.mode = 'paused'; S.pauseSince = S.now; toast('Pause ab ' + toT(S.now)); break;
-    case 'resume': today.blocks.push({ s: S.now, e: null, b: 0 }); S.mode = 'running'; toast('Weiter ab ' + toT(S.now)); break;
-    case 'finish': S.mode = 'done'; toast('Feierabend – Ende ' + toT(today.blocks.at(-1).e)); break;
-    case 'clockout': today.blocks.at(-1).e = S.now; S.mode = 'done'; toast('Ausgestempelt ' + toT(S.now)); break;
-    case 'day': openSheet({ type: 'day', k: p1 }); return;
-    case 'close': case 'scrim': closeSheet(); return;
-    case 'addpause': {
-      const bl = S.days[p1].blocks, x = bl[0];
-      const from = x ? Math.max(x.s + 15, Math.min(toM('12:00'), endOf(p1, x) - 45)) : toM('12:00');
-      openSheet({ type: 'pause', k: p1, from, to: from + 30 }); return; }
-    case 'plen': top.to = top.from + Number(p1); renderSheets(); return;
-    case 'savepause': {
-      const r = splitCheck(top); if (r.err) return;
-      const bl = S.days[top.k].blocks, x = bl[r.i];
-      bl.splice(r.i + 1, 0, { s: top.to, e: x.e, b: 0 }); x.e = top.from; x.b = 0;
-      S.sheets.pop(); toast('Pause ' + toT(top.from) + '–' + toT(top.to) + ' gespeichert'); break; }
-    case 'addblock': {
-      const bl = S.days[p1].blocks, last = bl.at(-1);
-      const from = last ? Math.min(endOf(p1, last) + 60, toM('22:00')) : toM('08:00');
-      openSheet({ type: 'block', k: p1, from, to: from + 120 }); return; }
-    case 'saveblock': {
-      if (blockErr(top)) return;
-      const bl = S.days[top.k].blocks; bl.push({ s: top.from, e: top.to, b: 0 }); bl.sort((x, y) => x.s - y.s);
-      S.sheets.pop(); toast('Block gespeichert'); break; }
-    case 'merge': {
-      const bl = S.days[p1].blocks, i = Number(p2);
-      bl[i - 1].e = bl[i].e; bl.splice(i, 1);
-      if (p1 === TODAY && bl.at(-1).e === null) S.mode = 'running';
-      if (top && top.type === 'gap') S.sheets.pop();
-      toast('Pause entfernt – Blöcke zusammengeführt'); break; }
-    case 'inner': openSheet({ type: 'inner', k: p1, i: Number(p2) }); return;
-    case 'setinner': S.days[top.k].blocks[top.i].b = Number(p1); S.sheets.pop(); toast('Gespeichert'); break;
-    case 'setinner2': S.days[top.k].blocks[top.i].b = Number(p1); toast('Gespeichert'); break;
-    case 'edit': openSheet({ type: 'edit', k: p1, i: Number(p2) }); return;
-    case 'gap': openSheet({ type: 'gap', k: p1, i: Number(p2) }); return;
-    case 'del': if (top && top.type === 'edit') S.sheets.pop(); openSheet({ type: 'confirm', k: p1, i: Number(p2) }); return;
-    case 'confirmdel': {
-      const bl = S.days[top.k].blocks; const was = bl[top.i]; bl.splice(top.i, 1);
-      if (top.k === TODAY && was.e === null) S.mode = bl.length ? 'done' : 'idle';
-      if (top.k === TODAY && !bl.length) S.mode = 'idle';
-      S.sheets.pop(); toast('Block gelöscht'); break; }
-    case 'noop': toast('Tag liegt in der Zukunft'); return;
+    case 'p': preset(p); break;
+    case 'clock': S.now = Math.max(0, Math.min(S.now + Number(p), 1435)); break;
+    case 'theme': { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; break; }
+    case 'clockin': {
+      const t = floor5(S.now), bl = S.days[TODAY];
+      if (bl.length && t <= bl.at(-1).e) { toast('Liegt im letzten Block – erst Tag bearbeiten'); return; }
+      bl.push({ s: t, e: null });
+      toast(t === S.now ? `Eingestempelt ${toT(t)}` : `Eingestempelt ${toT(t)} (jetzt ${toT(S.now)}, abgerundet)`); break; }
+    case 'finish': openFinish(); break;
+    case 'day': if (Number(p) > TODAY) { toast('Tag liegt in der Zukunft'); return; } openDay(Number(p)); break;
+    case 'noop': return;
+    case 'close': case 'scrim': S.modal = null; break;
+    case 'choice': m.choice = p; if (p === 'custom') { m.sel = m.sel || null; } else applyChoice(m); m.selFrom = null; break;
+    case 'len': { const n = { s: m.sel.s, e: m.sel.e + Number(p) }; if (n.e - n.s < 15) return; const c = clampSel(m, n); if (c) m.sel = c; else toast('Pause würde den Block überschreiten'); m.choice = m.choice && 'custom'; break; }
+    case 'mv': { const d = Number(p), n = { s: m.sel.s + d, e: m.sel.e + d }; if (fitsBlock(m, n)) m.sel = n; else toast('Pause muss innerhalb der Arbeitszeit liegen'); m.choice = m.choice && 'custom'; break; }
+    case 'drop': m.sel = null; if (m.choice) m.choice = 'none'; if (m.selFrom === 'gap') toast('Pause entfernt'); m.selFrom = null; break;
+    case 'commit': commitSel(m); toast('Pause übernommen – noch speichern'); break;
+    case 'save': {
+      commitSel(m);
+      S.days[m.d] = m.blocks; S.modal = null;
+      toast(m.kind === 'finish' ? `Feierabend ${toT(m.blocks.at(-1).e)} · ${dur(netOf(m.d))} gearbeitet` : 'Gespeichert'); break; }
   }
   render();
 });
 
+// time inputs for day start / end
 document.addEventListener('change', e => {
-  const el = e.target; if (!el.value) return;
-  const top = S.sheets[S.sheets.length - 1];
-  if (el.dataset.pf) { top[el.dataset.pf] = toM(el.value); renderSheets(); return; }
-  if (el.dataset.bf) { top[el.dataset.bf] = toM(el.value); renderSheets(); return; }
-  if (el.dataset.time) {
-    const [k, i, f] = el.dataset.time.split(':'), bl = S.days[k].blocks, x = bl[i], v = toM(el.value), n = Number(i);
-    const s = f === 's' ? v : x.s, en = f === 'e' ? v : endOf(k, x);
-    const prevEnd = n > 0 ? endOf(k, bl[n - 1]) : -1, nextStart = n < bl.length - 1 ? bl[n + 1].s : 1e9;
-    if (s >= en || s < prevEnd || en > nextStart || (x.e === null && s > S.now)) { toast('⚠ Zeit passt nicht – nicht gespeichert'); render(); return; }
-    x[f] = v; toast('Gespeichert'); render();
-  }
+  const el = e.target, m = S.modal; if (!el.dataset.edge || !m || !el.value) return;
+  const v = toM(el.value), bl = m.blocks;
+  if (el.dataset.edge === 's') { if (v >= bl[0].e) { toast('Beginn muss vor dem ersten Pausenbeginn liegen'); } else bl[0].s = v; }
+  else { if (v <= bl.at(-1).s) { toast('Ende muss nach der letzten Pause liegen'); } else bl.at(-1).e = v; }
+  if (m.sel && !fitsBlock(m, m.sel)) m.sel = null;
+  render();
 });
 
+// click or drag on the editable timeline
+let drag = null;
+const snap15 = t => Math.round(t / 15) * 15;
+function tAt(tl, x) { const [lo, hi] = tl.dataset.tl.split(':').map(Number); const r = tl.getBoundingClientRect(); return lo + Math.max(0, Math.min(1, (x - r.left) / r.width)) * (hi - lo); }
+document.addEventListener('pointerdown', e => {
+  const tl = e.target.closest('[data-tl]'); if (!tl) return;
+  const m = S.modal, raw = tAt(tl, e.clientX);
+  // click on an existing gap: turn it back into an editable selection
+  for (let i = 1; i < m.blocks.length; i++) {
+    const a = m.blocks[i - 1].e, b = m.blocks[i].s;
+    if (raw >= a && raw <= b) {
+      if (m.sel) commitSel(m);
+      m.blocks[i - 1].e = m.blocks[i].e; m.blocks.splice(i, 1);
+      m.sel = { s: a, e: b }; m.selFrom = 'gap'; if (m.choice) m.choice = 'custom';
+      renderModal(); return;
+    }
+  }
+  const t0 = snap15(raw);
+  if (blockOf(m, t0) < 0) return;
+  drag = { tl: tl.dataset.tl, t0, moved: false };
+  tl.setPointerCapture?.(e.pointerId);
+  setSel(m, t0, t0 + 30);
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const tl = document.querySelector('[data-tl]'); if (!tl) return;
+  const t1 = snap15(tAt(tl, e.clientX));
+  if (Math.abs(t1 - drag.t0) >= 15) { drag.moved = true; setSel(S.modal, Math.min(drag.t0, t1), Math.max(drag.t0, t1)); }
+});
+document.addEventListener('pointerup', () => { drag = null; });
+function setSel(m, s, e) {
+  const c = clampSel(m, { s, e }); if (!c) return;
+  m.sel = c; m.selFrom = null; if (m.choice) m.choice = 'custom';
+  renderModal();
+}
+
+// deep links for screenshots: #finish, #day25
+if (location.hash === '#finish') openFinish();
+if (location.hash.startsWith('#day')) openDay(Number(location.hash.slice(4)));
 render();
 </script>
 </body>
