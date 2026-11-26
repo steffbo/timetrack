@@ -24,8 +24,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
-button:disabled { opacity: .45; cursor: default; }
-.btn, .selctl, .pchip { font-variant-emoji: text; }
+button:disabled { opacity: .4; cursor: default; }
 
 header { background: var(--card); border-bottom: 1px solid var(--line); }
 header .in { max-width: 1240px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
@@ -72,48 +71,52 @@ nav { display: flex; gap: 20px; color: var(--muted); font-size: 15px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--em); animation: p 1.6s infinite; } @keyframes p { 50% { opacity: .3; } }
 
 /* timeline */
-.tl { position: relative; height: 46px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line); user-select: none; touch-action: none; }
-.tl.edit { cursor: crosshair; height: 56px; }
-.tl .seg { position: absolute; top: 4px; bottom: 4px; background: linear-gradient(135deg, var(--em), var(--em2)); border-radius: 6px; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; pointer-events: none; }
+.tl { position: relative; height: 46px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line); user-select: none; -webkit-user-select: none; touch-action: none; }
+.tl.edit { height: 60px; }
+.tl .seg { position: absolute; top: 4px; bottom: 4px; background: linear-gradient(135deg, var(--em), var(--em2)); border-radius: 6px; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
 .tl .seg.run { background: repeating-linear-gradient(90deg, var(--em) 0 10px, #34d399 10px 20px); }
-.tl .gseg { position: absolute; top: 10px; bottom: 10px; border: 1.5px dashed var(--gap); border-radius: 6px; color: var(--muted); font-size: 11px; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; pointer-events: none; }
-.tl.edit .gseg { cursor: pointer; }
-.tl .sel { position: absolute; top: 0; bottom: 0; border-radius: 6px; border: 2px solid var(--amber); background: repeating-linear-gradient(135deg, var(--amber-soft) 0 6px, transparent 6px 12px), var(--card); color: var(--amber-text); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; pointer-events: none; }
+.tl.edit .seg { cursor: grab; font-size: 12px; }
+.tl .seg.on { outline: 3px solid var(--amber); outline-offset: 1px; z-index: 2; }
+.tl .hd { position: absolute; top: 0; bottom: 0; width: 12px; cursor: ew-resize; display: flex; align-items: center; justify-content: center; }
+.tl .hd::after { content: ""; width: 3px; height: 22px; border-radius: 2px; background: rgba(255,255,255,.6); }
+.tl .hd.l { left: 0; } .tl .hd.r { right: 0; }
+.tl .gseg { position: absolute; top: 10px; bottom: 10px; border: 1.5px dashed var(--gap); border-radius: 6px; color: var(--muted); font-size: 11px; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; background: var(--card); }
+.tl.edit .gseg { top: 4px; bottom: 4px; cursor: grab; }
+.tl .gseg.on { border: 2px solid var(--amber); background: repeating-linear-gradient(135deg, var(--amber-soft) 0 6px, transparent 6px 12px), var(--card); color: var(--amber-text); font-weight: 700; z-index: 2; }
 .tl .now { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--red); pointer-events: none; }
+.dragging, .dragging * { cursor: grabbing !important; }
 .ticks { position: relative; height: 18px; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .ticks span { position: absolute; transform: translateX(-50%); }
 .hint { font-size: 12px; color: var(--muted); }
 
 /* modal */
 .scrim { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
-.modal { background: var(--card); width: 100%; max-width: 600px; border-radius: 14px; padding: 20px 22px; max-height: 92vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.modal { background: var(--card); width: 100%; max-width: 640px; border-radius: 14px; padding: 20px 22px; max-height: 92vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
 @media (max-width: 600px) {
   .scrim { align-items: flex-end; padding: 0; }
   .modal { border-radius: 16px 16px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
 }
-.mh { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.mh { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
 .mh h3 { margin: 0; font-size: 18px; }
-.mh .x { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); }
-.times { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
-.times label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-.times input { font: 600 18px system-ui; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); color: var(--text); width: 120px; }
-.times .round { font-size: 12px; color: var(--muted); align-self: flex-end; padding-bottom: 10px; }
-.q { font-weight: 600; margin: 18px 0 8px; }
-.seg3 { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+.mh .round { font-size: 12px; color: var(--muted); }
+.mh .x { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); flex: none; }
+.q { font-weight: 600; margin: 0 0 8px; }
+.seg3 { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
 .seg3 button { flex: 1; padding: 9px 6px; font-size: 14px; border-left: 1px solid var(--line); }
 .seg3 button:first-child { border-left: 0; }
 .seg3 button.on { background: var(--em); color: #fff; font-weight: 600; }
-.selctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding: 10px; border-radius: 10px; background: var(--amber-soft); }
+.selctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding: 10px; border-radius: 10px; background: var(--amber-soft); min-height: 54px; }
+.selctl.none { background: var(--soft); color: var(--muted); font-size: 13px; }
 .selctl .lbl { font-weight: 700; color: var(--amber-text); margin-right: auto; }
 .selctl .grp { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
 .selctl .grp button { width: 34px; height: 32px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-weight: 700; color: var(--text); }
-.pauses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.pchip { font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1.5px dashed var(--gap); color: var(--muted); }
-.sum { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-.sum b { font-size: 16px; }
-.mf { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
-.mf .btn { flex: none; min-width: 130px; }
-@media (max-width: 600px) { .mf .btn { flex: 1; min-width: 0; } }
+.mf { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sum { margin-right: auto; display: flex; flex-direction: column; min-width: 0; }
+.mb { display: flex; gap: 10px; margin-left: auto; }
+.sum .range { font-size: 20px; font-weight: 700; }
+.sum .det { font-size: 13px; color: var(--muted); }
+.mf .btn { flex: none; min-width: 120px; }
+@media (max-width: 600px) { .sum, .mb { width: 100%; } .mf .btn { flex: 1; min-width: 0; } }
 
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 40; box-shadow: 0 4px 16px rgba(0,0,0,.25); max-width: calc(100% - 32px); }
 :root[data-theme="dark"] .toast { background: #e2e8f0; color: #0f172a; }
@@ -143,13 +146,15 @@ nav { display: flex; gap: 20px; color: var(--muted); font-size: 15px; }
 const toM = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const toT = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const dur = m => { const s = m < 0 ? '−' : ''; m = Math.abs(Math.round(m)); return s + Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+const mins = m => m < 60 ? m + ' min' : dur(m);
 const floor5 = m => Math.floor(m / 5) * 5;
+const clone = a => a.map(b => ({ ...b }));
 const $ = s => document.querySelector(s);
-const STD = { s: toM('12:00'), e: toM('12:30') };   // default break, would come from Zeitplan
+const STD = { s: toM('12:00'), len: 30 };   // default break, would come from Zeitplan
 const TARGET = 480;
 const TODAY = 26;
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-const dayLabel = d => { const wd = WD[(d + 5) % 7]; return `${wd}, ${d}. Nov.`; };   // Nov 1 2026 = Sunday
+const dayLabel = d => `${WD[(d + 5) % 7]}, ${d}. Nov.`;   // Nov 1 2026 = Sunday
 
 // ---------- state (made-up data) ----------
 const S = { now: 0, preset: '', days: {}, modal: null };
@@ -171,31 +176,16 @@ const endOf = (d, b) => b.e ?? (d === TODAY ? S.now : b.s);
 const netOf = (d, blocks = S.days[d] || []) => blocks.reduce((a, b) => a + Math.max(0, endOf(d, b) - b.s), 0);
 const running = () => (S.days[TODAY] || []).some(b => b.e === null);
 
-// ---------- timeline ----------
-function tlRange(blocks, d, extra) {
-  const pts = blocks.flatMap(b => [b.s, endOf(d, b)]).concat(extra || []);
-  const lo = Math.floor((Math.min(toM('07:00'), ...pts)) / 60) * 60;
-  const hi = Math.ceil((Math.max(toM('18:00'), ...pts)) / 60) * 60;
-  return { lo, hi };
-}
-function timeline({ d, blocks, sel, edit, showNow }) {
-  const { lo, hi } = tlRange(blocks, d, sel ? [sel.s, sel.e] : []);
-  const pct = m => ((m - lo) / (hi - lo) * 100).toFixed(2) + '%';
-  const w = (a, b) => ((b - a) / (hi - lo) * 100).toFixed(2) + '%';
-  let h = `<div class="tl ${edit ? 'edit' : ''}" ${edit ? `data-tl="${lo}:${hi}"` : ''}>`;
-  // preview the pending pause as a real gap, so the blocks show their resulting times
-  if (sel) blocks = blocks.flatMap(b => {
-    const e = endOf(d, b);
-    if (sel.s >= e || sel.e <= b.s) return [b];
-    return [{ s: b.s, e: sel.s }, { s: sel.e, e: b.e }].filter(x => (x.e ?? e) > x.s);
-  });
+// ---------- read-only timeline (today card) ----------
+function tlStatic(d, blocks, showNow) {
+  const pts = blocks.flatMap(b => [b.s, endOf(d, b)]);
+  const lo = Math.floor(Math.min(420, ...pts) / 60) * 60, hi = Math.ceil(Math.max(1080, ...pts) / 60) * 60;
+  const pct = m => ((m - lo) / (hi - lo) * 100).toFixed(2) + '%', w = (a, b) => ((b - a) / (hi - lo) * 100).toFixed(2) + '%';
+  let h = '<div class="tl">';
   blocks.forEach((b, i) => {
-    const a = i > 0 ? endOf(d, blocks[i - 1]) : null;
-    if (i > 0 && !(sel && a === sel.s && b.s === sel.e)) h += `<div class="gseg" style="left:${pct(a)};width:${w(a, b.s)}">${dur(b.s - a).replace('0h ', '')}</div>`;
-    const e = endOf(d, b);
-    h += `<div class="seg ${b.e === null ? 'run' : ''}" style="left:${pct(b.s)};width:${w(b.s, e)}">${toT(b.s)}–${b.e === null ? '…' : toT(e)}</div>`;
+    if (i > 0) { const a = endOf(d, blocks[i - 1]); h += `<div class="gseg" style="left:${pct(a)};width:${w(a, b.s)}"></div>`; }
+    h += `<div class="seg ${b.e === null ? 'run' : ''}" style="left:${pct(b.s)};width:${w(b.s, endOf(d, b))}">${toT(b.s)}–${b.e === null ? '…' : toT(b.e)}</div>`;
   });
-  if (sel) h += `<div class="sel" style="left:${pct(sel.s)};width:${w(sel.s, sel.e)}">${sel.e - sel.s}′</div>`;
   if (showNow) h += `<div class="now" style="left:${pct(S.now)}"></div>`;
   h += '</div><div class="ticks">';
   for (let t = lo; t <= hi; t += 120) h += `<span style="left:${pct(t)}">${t / 60}</span>`;
@@ -230,10 +220,10 @@ function renderSide() {
   let h = `<div class="card"><div class="card-h"><h4>📅 Heute</h4><span class="sub">${dayLabel(TODAY)}</span></div>
     <div class="hours"><span class="big">${dur(net)}</span><span class="of">/ 8h</span>
     ${bl.length ? `<span class="delta ${delta >= 0 ? 'pos' : 'neg'}">${delta >= 0 ? '+' : ''}${dur(delta)}</span>` : ''}</div>`;
-  h += bl.length ? `<div style="margin-top:10px">${timeline({ d: TODAY, blocks: bl, showNow: run })}</div>` : `<p class="empty">Noch nicht eingestempelt</p>`;
+  h += bl.length ? `<div style="margin-top:10px">${tlStatic(TODAY, bl, run)}</div>` : `<p class="empty">Noch nicht eingestempelt</p>`;
   if (run) h += `<div class="status"><span class="dot"></span>Läuft seit ${toT(bl.at(-1).s)}</div>`;
   h += `<div class="actions">`;
-  if (run) h += `<button class="btn danger" data-act="finish">Feierabend</button>`;
+  if (run) h += `<button class="btn danger" data-act="finish">Feierabend <span style="font-weight:400;opacity:.85">(${toT(floor5(S.now))})</span></button>`;
   else h += `<button class="btn primary" data-act="clockin">▶ Einstempeln <span style="font-weight:400;opacity:.85">(${toT(floor5(S.now))})</span></button>`;
   h += `</div>`;
   if (bl.length) h += `<div class="actions" style="margin-top:8px"><button class="btn plain small" data-act="day:${TODAY}">✎ Tag bearbeiten</button></div>`;
@@ -242,101 +232,146 @@ function renderSide() {
     <div class="hours"><span class="big">${dur([23, 24, 25, 26].reduce((a, d) => a + netOf(d), 0))}</span><span class="of">/ 40h</span></div></div>`;
 }
 
-// ---------- modal ----------
-// draft: { kind: 'finish'|'day', d, blocks, sel, selFrom: null|'gap'|'std', choice, start, end }
+// ---------- day editor modal ----------
+// m = { kind: 'finish'|'day', d, work: [{s,e}], run, base, choice, sel: null|{t:'w'|'g', i}, lo, hi, raw, isNew }
 function openFinish() {
-  const bl = S.days[TODAY].map(b => ({ ...b }));
-  const end = floor5(S.now);
-  bl.at(-1).e = end;
-  const hasGap = bl.length > 1;
-  const m = { kind: 'finish', d: TODAY, blocks: bl, raw: S.now, choice: hasGap ? 'none' : 'std', sel: null };
-  if (!hasGap) applyChoice(m);
-  S.modal = m;
+  const work = clone(S.days[TODAY]); work.at(-1).e = floor5(S.now);
+  S.modal = mkModal({ kind: 'finish', d: TODAY, work, raw: S.now });
 }
 function openDay(d) {
-  const bl = (S.days[d] || []).map(b => ({ ...b }));
-  const m = { kind: 'day', d, blocks: bl, sel: null, choice: null };
-  if (!bl.length) { m.blocks = [{ s: toM('08:00'), e: toM('16:30') }]; m.isNew = true; m.choice = 'std'; applyChoice(m); }
-  S.modal = m;
+  let work = clone(S.days[d] || []), run = false, isNew = !work.length;
+  if (isNew) work = [{ s: toM('08:00'), e: toM('16:30') }];
+  if (work.length && work.at(-1).e === null) { work.at(-1).e = Math.max(floor5(S.now), work.at(-1).s + 5); run = true; }
+  S.modal = mkModal({ kind: 'day', d, work, run, isNew });
+}
+function mkModal(m) {
+  m.sel = null;
+  m.base = clone(m.work);
+  m.choice = (m.kind === 'finish' || m.isNew) && m.work.length === 1 ? 'std' : null;
+  const pts = m.work.flatMap(b => [b.s, b.e]);
+  m.lo = Math.floor(Math.min(420, Math.min(...pts) - 60) / 60) * 60;
+  m.hi = Math.ceil(Math.max(1080, Math.max(...pts) + 60) / 60) * 60;
+  if (m.choice === 'std') applyChoice(m);
+  return m;
 }
 function applyChoice(m) {
-  if (m.choice === 'none') m.sel = null;
-  if (m.choice === 'std') m.sel = fitsBlock(m, STD) ? { ...STD } : null;
-  if (m.choice === 'custom' && !m.sel) m.sel = null;
+  m.work = clone(m.base); m.sel = null;
+  if (m.choice === 'std' && !addPause(m, STD.s, STD.len, true)) toast('Standardpause liegt außerhalb der Arbeitszeit');
 }
-const blockOf = (m, t) => m.blocks.findIndex(b => t >= b.s && t < endOf(m.d, b));
-function fitsBlock(m, sel) {
-  const i = blockOf(m, sel.s); if (i < 0) return false;
-  const b = m.blocks[i];
-  return sel.e <= endOf(m.d, b) && !(sel.s === b.s && sel.e === endOf(m.d, b));
+const gapsOf = m => m.work.slice(1).map((b, i) => ({ s: m.work[i].e, e: b.s }));
+const isRun = (m, i) => m.run && i === m.work.length - 1;
+
+// all edit operations work on m.work and keep at least 5 min per block / pause
+function addPause(m, t, len, exact) {
+  const i = m.work.findIndex(b => t > b.s && t < b.e); if (i < 0) return false;
+  const b = m.work[i];
+  let s = t, e = t + len;
+  if (!exact) { if (e > b.e - 5) { e = b.e - 5; s = Math.max(b.s + 5, e - len); } }
+  if (s <= b.s || e >= b.e || e - s < 5) return false;
+  m.work.splice(i + 1, 0, { s: e, e: b.e }); b.e = s;
+  m.sel = { t: 'g', i: i + 1 };
+  return true;
 }
-function clampSel(m, sel) {
-  const i = blockOf(m, sel.s); if (i < 0) return null;
-  const b = m.blocks[i], e = endOf(m.d, b);
-  sel.e = Math.min(sel.e, e); sel.s = Math.max(sel.s, b.s);
-  if (sel.e - sel.s < 5 || (sel.s === b.s && sel.e === e)) return null;
-  return sel;
+function moveWork(m, i, d) {
+  const b = m.work[i], lo = i > 0 ? m.work[i - 1].e + 5 : 0, hi = i < m.work.length - 1 ? m.work[i + 1].s - 5 : 1440;
+  d = Math.max(lo - b.s, Math.min(hi - b.e, d));
+  b.s += d; b.e += d;
 }
-function commitSel(m) {
-  const sel = m.sel; if (!sel) return;
-  const i = blockOf(m, sel.s); const b = m.blocks[i];
-  if (sel.s === b.s) b.s = sel.e;
-  else if (sel.e === b.e) b.e = sel.s;
-  else { m.blocks.splice(i + 1, 0, { s: sel.e, e: b.e }); b.e = sel.s; }
-  m.sel = null; m.selFrom = null;
+function resizeWork(m, i, edge, d) {
+  const b = m.work[i];
+  if (edge === 'l') b.s = Math.max(i > 0 ? m.work[i - 1].e + 5 : 0, Math.min(b.e - 15, b.s + d));
+  else b.e = Math.min(i < m.work.length - 1 ? m.work[i + 1].s - 5 : 1440, Math.max(b.s + 15, b.e + d));
 }
-function pauseTotal(m) {
-  let p = 0; for (let i = 1; i < m.blocks.length; i++) p += m.blocks[i].s - m.blocks[i - 1].e;
-  return p + (m.sel ? m.sel.e - m.sel.s : 0);
+function moveGap(m, i, d) {
+  const a = m.work[i - 1], b = m.work[i];
+  d = Math.max(a.s + 5 - a.e, Math.min(b.e - 5 - b.s, d));
+  a.e += d; b.s += d;
+}
+function resizeGap(m, i, d) {   // longer/shorter at the end of the pause
+  const a = m.work[i - 1], b = m.work[i];
+  b.s = Math.max(a.e + 5, Math.min(b.e - 5, b.s + d));
+}
+function removeSel(m) {
+  const { t, i } = m.sel;
+  if (t === 'g') { m.work[i - 1].e = m.work[i].e; m.work.splice(i, 1); toast('Pause entfernt'); }
+  else {
+    if (m.work.length === 1) { toast('Mindestens ein Arbeitsblock – sonst Abbrechen'); return; }
+    if (isRun(m, i)) m.run = false;
+    m.work.splice(i, 1); toast('Arbeitsblock entfernt');
+  }
+  m.sel = null; touched(m);
+}
+function touched(m) { if (m.choice) m.choice = 'custom'; }
+
+function tlEdit(m) {
+  const { lo, hi } = m;
+  const pct = t => ((t - lo) / (hi - lo) * 100).toFixed(2) + '%', w = (a, b) => ((b - a) / (hi - lo) * 100).toFixed(2) + '%';
+  let h = `<div class="tl edit" id="etl">`;
+  m.work.forEach((b, i) => {
+    if (i > 0) {
+      const a = m.work[i - 1].e, on = m.sel?.t === 'g' && m.sel.i === i;
+      h += `<div class="gseg ${on ? 'on' : ''}" data-hit="g:${i}" style="left:${pct(a)};width:${w(a, b.s)}">${b.s - a < 60 ? (b.s - a) + '′' : dur(b.s - a)}</div>`;
+    }
+    const on = m.sel?.t === 'w' && m.sel.i === i, run = isRun(m, i);
+    h += `<div class="seg ${run ? 'run' : ''} ${on ? 'on' : ''}" data-hit="w:${i}:body" style="left:${pct(b.s)};width:${w(b.s, b.e)}">
+      <span class="hd l" data-hit="w:${i}:l"></span>${toT(b.s)}–${run ? 'läuft' : toT(b.e)}${run ? '' : `<span class="hd r" data-hit="w:${i}:r"></span>`}</div>`;
+  });
+  h += '</div><div class="ticks">';
+  for (let t = lo; t <= hi; t += 60) h += `<span style="left:${pct(t)}">${(t / 60) % 2 ? '' : t / 60}</span>`;
+  return h + '</div>';
+}
+
+function selBar(m) {
+  if (!m.sel) return `<div class="selctl none">Klick in einen Arbeitsblock: neue 30-min-Pause · Blöcke und Pausen ziehen zum Verschieben · Kanten ziehen ändert Beginn/Ende</div>`;
+  const { t, i } = m.sel;
+  if (t === 'g') {
+    const a = m.work[i - 1].e, b = m.work[i].s;
+    return `<div class="selctl"><span class="lbl">Pause ${toT(a)}–${toT(b)} · ${mins(b - a)}</span>
+      <span class="grp">Dauer <button data-act="glen:-15">−</button><button data-act="glen:15">+</button></span>
+      <span class="grp">verschieben <button data-act="gmv:-15">‹</button><button data-act="gmv:15">›</button></span>
+      <button class="btn plain small" data-act="remove">🗑 Pause entfernen</button></div>`;
+  }
+  const b = m.work[i], run = isRun(m, i);
+  return `<div class="selctl"><span class="lbl">Arbeit ${toT(b.s)}–${run ? 'läuft' : toT(b.e)} · ${dur(b.e - b.s)}</span>
+    <span class="grp">Beginn <button data-act="wl:-5">−</button><button data-act="wl:5">+</button></span>
+    ${run ? '' : `<span class="grp">Ende <button data-act="wr:-5">−</button><button data-act="wr:5">+</button></span>`}
+    <button class="btn plain small" data-act="remove">🗑 Block entfernen</button></div>`;
 }
 
 function renderModal() {
   const m = S.modal;
   if (!m) { $('#modal').innerHTML = ''; return; }
-  const bl = m.blocks, start = bl[0].s, end = bl.at(-1).e;
-  const pause = pauseTotal(m), net = netOf(m.d, bl) - (m.sel ? m.sel.e - m.sel.s : 0);
-  let h = `<div class="mh"><h3>${m.kind === 'finish' ? 'Feierabend' : m.isNew ? 'Zeit erfassen · ' + dayLabel(m.d) : dayLabel(m.d)}</h3><button class="x" data-act="close">✕</button></div>
-    <div class="times">
-      <label>Beginn<input type="time" step="300" value="${toT(start)}" data-edge="s"></label>
-      <label>Ende<input type="time" step="300" value="${toT(end)}" data-edge="e"></label>
-      ${m.kind === 'finish' && m.raw !== end ? `<span class="round">jetzt ${toT(m.raw)} → abgerundet auf ${toT(end)}</span>` : ''}
-    </div>`;
-  if (m.kind === 'finish' || m.isNew) {
-    const hasGap = bl.length > 1;
-    h += `<div class="q">${hasGap ? 'Weitere Pause heute?' : 'Pause heute?'}</div>
-      <div class="seg3">
-        <button class="${m.choice === 'none' ? 'on' : ''}" data-act="choice:none">${hasGap ? 'Keine weitere' : 'Keine'}</button>
-        <button class="${m.choice === 'std' ? 'on' : ''}" data-act="choice:std">Standard ${toT(STD.s)}–${toT(STD.e)}</button>
-        <button class="${m.choice === 'custom' ? 'on' : ''}" data-act="choice:custom">Eigene</button></div>`;
-  }
-  h += timeline({ d: m.d, blocks: bl, sel: m.sel, edit: true });
-  h += `<div class="hint">${m.sel ? 'Andere Stelle anklicken oder ziehen, um die Pause zu verschieben.' : 'Auf die Leiste klicken (30 min) oder ziehen, um eine Pause zu markieren. Vorhandene Pause anklicken zum Ändern.'}</div>`;
-  if (m.sel) {
-    h += `<div class="selctl"><span class="lbl">Pause ${toT(m.sel.s)}–${toT(m.sel.e)} · ${m.sel.e - m.sel.s} min</span>
-      <span class="grp">Dauer <button data-act="len:-15">−</button><button data-act="len:15">+</button></span>
-      <span class="grp">verschieben <button data-act="mv:-15">‹</button><button data-act="mv:15">›</button></span>
-      ${m.kind === 'day' && !m.isNew ? `<button class="btn plain small" data-act="commit">✓ übernehmen</button>` : ''}
-      <button class="btn plain small" data-act="drop">${m.selFrom === 'gap' ? '🗑 Pause entfernen' : '✕'}</button></div>`;
-  }
-  if (bl.length > 1) h += `<div class="pauses">${bl.slice(1).map((b, i) => `<span class="pchip">Pause ${toT(bl[i].e)}–${toT(b.s)}</span>`).join('')}</div>`;
-  h += `<div class="sum"><span>Arbeitszeit <b>${dur(net)}</b></span><span>Pause <b>${pause < 60 ? pause + ' min' : dur(pause)}</b></span>
-    <span class="${net - TARGET >= 0 ? 'pos' : 'neg'}">${net - TARGET >= 0 ? '+' : ''}${dur(net - TARGET)} zum Soll</span></div>
-    <div class="mf"><button class="btn plain" data-act="close">Abbrechen</button>
-    <button class="btn ${m.kind === 'finish' ? 'danger' : 'primary'}" data-act="save">${m.kind === 'finish' ? 'Feierabend speichern' : 'Speichern'}</button></div>`;
+  const start = m.work[0].s, end = m.work.at(-1).e;
+  const net = m.work.reduce((a, b) => a + b.e - b.s, 0), pause = end - start - net, delta = net - TARGET;
+  const title = m.kind === 'finish' ? 'Feierabend · ' + dayLabel(m.d) : (m.isNew ? 'Zeit erfassen · ' : '') + dayLabel(m.d);
+  const lastEnd = m.base.at(-1).e;
+  let h = `<div class="mh"><div><h3>${title}</h3>
+    ${m.kind === 'finish' && m.raw !== lastEnd ? `<div class="round">jetzt ${toT(m.raw)} → Ende abgerundet auf ${toT(lastEnd)}</div>` : ''}</div>
+    <button class="x" data-act="close">✕</button></div>`;
+  if (m.choice) h += `<div class="q">Pause heute?</div><div class="seg3">
+      <button class="${m.choice === 'none' ? 'on' : ''}" data-act="choice:none">Keine</button>
+      <button class="${m.choice === 'std' ? 'on' : ''}" data-act="choice:std">Standard ${toT(STD.s)}–${toT(STD.s + STD.len)}</button>
+      <button class="${m.choice === 'custom' ? 'on' : ''}" data-act="choice:custom">Eigene</button></div>`;
+  h += tlEdit(m) + selBar(m);
+  h += `<div class="mf"><div class="sum"><span class="range">${toT(start)} – ${m.run ? 'läuft' : toT(end)}</span>
+      <span class="det">Arbeit <b>${dur(net)}</b> · Pause ${mins(pause)} · <span class="${delta >= 0 ? 'pos' : 'neg'}">${delta >= 0 ? '+' : ''}${dur(delta)} zum Soll</span></span></div>
+    <div class="mb"><button class="btn plain" data-act="close">Abbrechen</button>
+    <button class="btn ${m.kind === 'finish' ? 'danger' : 'primary'}" data-act="save">${m.kind === 'finish' ? 'Feierabend speichern' : 'Speichern'}</button></div></div>`;
   $('#modal').innerHTML = `<div class="scrim" data-act="scrim"><div class="modal" role="dialog">${h}</div></div>`;
 }
 
-// ---------- interaction ----------
+// ---------- clicks ----------
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2200); }
 
 document.addEventListener('click', e => {
+  if (justDragged) { justDragged = false; return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const [a, p] = el.dataset.act.split(':');
   if (a === 'scrim' && e.target !== el) return;
-  const m = S.modal;
+  const m = S.modal, n = Number(p);
   switch (a) {
     case 'p': preset(p); break;
-    case 'clock': S.now = Math.max(0, Math.min(S.now + Number(p), 1435)); break;
+    case 'clock': S.now = Math.max(0, Math.min(S.now + n, 1435)); break;
     case 'theme': { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; break; }
     case 'clockin': {
       const t = floor5(S.now), bl = S.days[TODAY];
@@ -344,67 +379,61 @@ document.addEventListener('click', e => {
       bl.push({ s: t, e: null });
       toast(t === S.now ? `Eingestempelt ${toT(t)}` : `Eingestempelt ${toT(t)} (jetzt ${toT(S.now)}, abgerundet)`); break; }
     case 'finish': openFinish(); break;
-    case 'day': if (Number(p) > TODAY) { toast('Tag liegt in der Zukunft'); return; } openDay(Number(p)); break;
+    case 'day': if (n > TODAY) { toast('Tag liegt in der Zukunft'); return; } openDay(n); break;
     case 'noop': return;
     case 'close': case 'scrim': S.modal = null; break;
-    case 'choice': m.choice = p; if (p === 'custom') { m.sel = m.sel || null; } else applyChoice(m); m.selFrom = null; break;
-    case 'len': { const n = { s: m.sel.s, e: m.sel.e + Number(p) }; if (n.e - n.s < 15) return; const c = clampSel(m, n); if (c) m.sel = c; else toast('Pause würde den Block überschreiten'); m.choice = m.choice && 'custom'; break; }
-    case 'mv': { const d = Number(p), n = { s: m.sel.s + d, e: m.sel.e + d }; if (fitsBlock(m, n)) m.sel = n; else toast('Pause muss innerhalb der Arbeitszeit liegen'); m.choice = m.choice && 'custom'; break; }
-    case 'drop': m.sel = null; if (m.choice) m.choice = 'none'; if (m.selFrom === 'gap') toast('Pause entfernt'); m.selFrom = null; break;
-    case 'commit': commitSel(m); toast('Pause übernommen – noch speichern'); break;
+    case 'choice': m.choice = p; applyChoice(m); if (p === 'custom') toast('In einen Arbeitsblock klicken, um die Pause zu setzen'); break;
+    case 'glen': resizeGap(m, m.sel.i, n); touched(m); break;
+    case 'gmv': moveGap(m, m.sel.i, n); touched(m); break;
+    case 'wl': resizeWork(m, m.sel.i, 'l', n); touched(m); break;
+    case 'wr': resizeWork(m, m.sel.i, 'r', n); touched(m); break;
+    case 'remove': removeSel(m); break;
     case 'save': {
-      commitSel(m);
-      S.days[m.d] = m.blocks; S.modal = null;
-      toast(m.kind === 'finish' ? `Feierabend ${toT(m.blocks.at(-1).e)} · ${dur(netOf(m.d))} gearbeitet` : 'Gespeichert'); break; }
+      const work = clone(m.work); if (m.run) work.at(-1).e = null;
+      S.days[m.d] = work; S.modal = null;
+      toast(m.kind === 'finish' ? `Feierabend ${toT(work.at(-1).e)} · ${dur(netOf(m.d))} gearbeitet` : 'Gespeichert'); break; }
   }
   render();
 });
 
-// time inputs for day start / end
-document.addEventListener('change', e => {
-  const el = e.target, m = S.modal; if (!el.dataset.edge || !m || !el.value) return;
-  const v = toM(el.value), bl = m.blocks;
-  if (el.dataset.edge === 's') { if (v >= bl[0].e) { toast('Beginn muss vor dem ersten Pausenbeginn liegen'); } else bl[0].s = v; }
-  else { if (v <= bl.at(-1).s) { toast('Ende muss nach der letzten Pause liegen'); } else bl.at(-1).e = v; }
-  if (m.sel && !fitsBlock(m, m.sel)) m.sel = null;
-  render();
-});
-
-// click or drag on the editable timeline
-let drag = null;
-const snap15 = t => Math.round(t / 15) * 15;
-function tAt(tl, x) { const [lo, hi] = tl.dataset.tl.split(':').map(Number); const r = tl.getBoundingClientRect(); return lo + Math.max(0, Math.min(1, (x - r.left) / r.width)) * (hi - lo); }
+// ---------- drag on the editable timeline ----------
+// press + move: move block / pause, or resize at the block edges (5-min steps)
+// press without moving: inside a work block -> new 30-min pause; on a pause -> select it
+let drag = null, justDragged = false;
 document.addEventListener('pointerdown', e => {
-  const tl = e.target.closest('[data-tl]'); if (!tl) return;
-  const m = S.modal, raw = tAt(tl, e.clientX);
-  // click on an existing gap: turn it back into an editable selection
-  for (let i = 1; i < m.blocks.length; i++) {
-    const a = m.blocks[i - 1].e, b = m.blocks[i].s;
-    if (raw >= a && raw <= b) {
-      if (m.sel) commitSel(m);
-      m.blocks[i - 1].e = m.blocks[i].e; m.blocks.splice(i, 1);
-      m.sel = { s: a, e: b }; m.selFrom = 'gap'; if (m.choice) m.choice = 'custom';
-      renderModal(); return;
-    }
-  }
-  const t0 = snap15(raw);
-  if (blockOf(m, t0) < 0) return;
-  drag = { tl: tl.dataset.tl, t0, moved: false };
-  tl.setPointerCapture?.(e.pointerId);
-  setSel(m, t0, t0 + 30);
+  const hit = e.target.closest('[data-hit]'), tl = $('#etl');
+  if (!S.modal || !tl || !tl.contains(e.target)) return;
+  const r = tl.getBoundingClientRect(), m = S.modal;
+  drag = { x0: e.clientX, mpp: (m.hi - m.lo) / r.width, left: r.left, snap: clone(m.work), hit: hit ? hit.dataset.hit.split(':') : null, moved: false };
+  e.preventDefault();
 });
 document.addEventListener('pointermove', e => {
-  if (!drag) return;
-  const tl = document.querySelector('[data-tl]'); if (!tl) return;
-  const t1 = snap15(tAt(tl, e.clientX));
-  if (Math.abs(t1 - drag.t0) >= 15) { drag.moved = true; setSel(S.modal, Math.min(drag.t0, t1), Math.max(drag.t0, t1)); }
+  if (!drag || !drag.hit) return;
+  const m = S.modal, dx = e.clientX - drag.x0;
+  if (!drag.moved && Math.abs(dx) < 5) return;
+  drag.moved = true; document.body.classList.add('dragging');
+  const d = Math.round(dx * drag.mpp / 5) * 5, [t, i, part] = drag.hit, n = Number(i);
+  m.work = clone(drag.snap);
+  if (t === 'g') { moveGap(m, n, d); m.sel = { t: 'g', i: n }; }
+  else if (part === 'body') { if (isRun(m, n)) return; moveWork(m, n, d); m.sel = { t: 'w', i: n }; }
+  else { resizeWork(m, n, part, d); m.sel = { t: 'w', i: n }; }
+  touched(m); renderModal();
 });
-document.addEventListener('pointerup', () => { drag = null; });
-function setSel(m, s, e) {
-  const c = clampSel(m, { s, e }); if (!c) return;
-  m.sel = c; m.selFrom = null; if (m.choice) m.choice = 'custom';
+document.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const m = S.modal, dg = drag; drag = null; document.body.classList.remove('dragging');
+  if (dg.moved) { justDragged = true; setTimeout(() => justDragged = false, 0); return; }
+  if (!dg.hit) { m.sel = null; renderModal(); return; }
+  const [t, i, part] = dg.hit, n = Number(i);
+  if (t === 'g') m.sel = { t: 'g', i: n };
+  else if (part !== 'body') m.sel = { t: 'w', i: n };
+  else {
+    const at = Math.round((m.lo + (e.clientX - dg.left) * dg.mpp) / 15) * 15;
+    if (addPause(m, at, 30, false)) touched(m);
+    else { m.sel = { t: 'w', i: n }; toast('Block zu kurz für eine Pause – ausgewählt'); }
+  }
   renderModal();
-}
+});
 
 // deep links for screenshots: #finish, #day25
 if (location.hash === '#finish') openFinish();
