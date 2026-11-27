@@ -70,6 +70,15 @@
       <Button size="small" outlined severity="secondary" icon="pi pi-trash" :label="t('dayTimeline.removeBlock')" @click="removeSelected" />
     </div>
 
+    <Textarea
+      v-if="noteOpen"
+      v-model="noteText"
+      class="note"
+      rows="2"
+      auto-resize
+      :placeholder="t('dayTimeline.notePlaceholder')"
+    />
+
     <template #footer>
       <div class="footer">
         <div v-if="sum" class="sum">
@@ -82,6 +91,16 @@
           </span>
         </div>
         <div class="buttons">
+          <Button
+            class="note-btn"
+            icon="pi pi-comment"
+            :severity="noteText.trim() ? 'primary' : 'secondary'"
+            :outlined="!!noteText.trim()"
+            :text="!noteText.trim()"
+            :aria-label="t('dayTimeline.note')"
+            :title="t('dayTimeline.note')"
+            @click="noteOpen = !noteOpen"
+          />
           <Button :label="t('cancel')" severity="secondary" @click="emit('update:visible', false)" />
           <Button
             :label="mode === 'finish' ? t('dayTimeline.saveFinish') : t('save')"
@@ -100,12 +119,13 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
+import Textarea from 'primevue/textarea'
 import { TimeEntriesService, type TimeEntryResponse, type WorkingDayConfig } from '@/api/generated'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import {
-  addBreak, blocksToRequest, entriesToBlocks, fitRange, floorTo, minutesOfDay, moveBlock, moveGap,
+  addBreak, blocksToRequest, dayNote, entriesToBlocks, fitRange, floorTo, minutesOfDay, moveBlock, moveGap,
   removeBlock, removeGap, resizeBlock, resizeGap, roundTo, toHHMM, toMinutes, totals, validate,
-  type Block, type Range,
+  type Block, type DayNote, type Range,
 } from '@/utils/dayTimeline'
 
 /**
@@ -138,6 +158,9 @@ const choice = ref<Choice | null>(null)
 const nowRaw = ref(0)
 const saving = ref(false)
 const isNarrow = ref(false)
+const note = ref<DayNote>({ text: '' })
+const noteText = ref('')
+const noteOpen = ref(false)
 
 const scheduleBreak = computed(() => props.workingDay?.breakMinutes ?? 0)
 const stdLen = computed(() => scheduleBreak.value > 0 ? scheduleBreak.value : 30)
@@ -163,6 +186,9 @@ function init() {
   nowRaw.value = minutesOfDay(now)
   isNarrow.value = window.matchMedia('(max-width: 600px)').matches
   sel.value = null
+  note.value = props.mode === 'new' ? { text: '' } : dayNote(props.entries)
+  noteText.value = note.value.text
+  noteOpen.value = false
   let bs: Block[]
   if (props.mode === 'new') {
     const s = props.workingDay?.startTime ? toMinutes(props.workingDay.startTime) : toMinutes('08:00')
@@ -292,7 +318,10 @@ async function save() {
   if (err) { handleWarning(t('dayTimeline.invalid')); return }
   saving.value = true
   try {
-    await TimeEntriesService.replaceDayEntries(props.date, { blocks: blocksToRequest(props.date, blocks.value) })
+    // Notes are only sent when changed, so notes on other entries of the day stay untouched.
+    const changed = noteText.value.trim() !== note.value.text.trim()
+    const req = blocksToRequest(props.date, blocks.value, changed ? { ...note.value, text: noteText.value } : undefined)
+    await TimeEntriesService.replaceDayEntries(props.date, { blocks: req })
     handleSuccess(props.mode === 'finish' && sum.value
       ? t('dayTimeline.finished', { end: toHHMM(sum.value.end), work: dur(sum.value.net) })
       : t('dayTimeline.saved'))
@@ -508,6 +537,10 @@ async function save() {
   gap: 0.5rem;
   margin-left: auto;
 }
+.note {
+  width: 100%;
+  margin-top: 0.75rem;
+}
 @media (max-width: 600px) {
   .sum,
   .buttons {
@@ -515,6 +548,9 @@ async function save() {
   }
   .buttons :deep(.p-button) {
     flex: 1;
+  }
+  .buttons :deep(.p-button.note-btn) {
+    flex: 0 0 auto;
   }
 }
 </style>

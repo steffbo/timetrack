@@ -53,6 +53,7 @@ unset, the dialog preselects "Keine" and "Standard" offers 30 min.
 - [x] Frontend: TimelineBar, DayTimelineDialog, TodayStatusCard, wiring in `useDashboard`
 - [x] Local check: clock-in, finish dialog, edit/drag, quick clock-out, legacy break badge (390 px, desktop)
 - [x] CHANGELOG
-- [ ] Deploy
-- [ ] Open: calendar "Manuell" now opens the timeline, which has no notes field (`DayBlock` has no
-  notes). The old form (`openManualEntryForm`) is still in the code.
+- [x] Day note in the timeline dialog (icon in the footer). Shown: first non-empty note of the day.
+  Sent only when changed: the first block gets it, the entry that held it before is cleared.
+- [x] Deploy
+- Open: the old manual entry form (`openManualEntryForm`) is unused by the dashboard and can go.

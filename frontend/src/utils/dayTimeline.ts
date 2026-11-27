@@ -168,6 +168,7 @@ export interface DayBlockLike {
   clockIn: string
   clockOut?: string
   breakMinutes?: number
+  notes?: string
 }
 
 export const minutesOfDay = (d: Date) => d.getHours() * 60 + d.getMinutes()
@@ -190,13 +191,34 @@ export function entriesToBlocks(entries: EntryLike[], now: number): Block[] {
     })
 }
 
-export function blocksToRequest(date: string, blocks: Block[]): DayBlockLike[] {
-  return blocks.map(b => ({
-    id: b.id,
-    clockIn: localIso(date, b.s),
-    clockOut: b.running ? undefined : localIso(date, b.e),
-    breakMinutes: b.breakMinutes,
-  }))
+/** The day's note: the first non-empty note of the day's entries, and the entry holding it. */
+export function dayNote(entries: { id?: number; notes?: string | null }[]): DayNote {
+  const e = entries.find(x => x.notes && x.notes.trim())
+  return { text: e?.notes ?? '', fromId: e?.id }
+}
+
+export interface DayNote {
+  text: string
+  /** Entry that held the note when the dialog opened. */
+  fromId?: number
+}
+
+/**
+ * Builds the request body. Without `note`, notes are not sent and the backend keeps them.
+ * With `note`, the first block carries it and the entry that held the old note is cleared.
+ */
+export function blocksToRequest(date: string, blocks: Block[], note?: DayNote): DayBlockLike[] {
+  return blocks.map((b, i) => {
+    const out: DayBlockLike = {
+      id: b.id,
+      clockIn: localIso(date, b.s),
+      clockOut: b.running ? undefined : localIso(date, b.e),
+      breakMinutes: b.breakMinutes,
+    }
+    if (note && i === 0) out.notes = note.text.trim()
+    else if (note && note.fromId !== undefined && b.id === note.fromId) out.notes = ''
+    return out
+  })
 }
 
 /** Checks the invariants the backend also enforces. Returns an error key or null. */

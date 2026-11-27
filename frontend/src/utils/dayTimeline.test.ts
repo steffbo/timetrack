@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addBreak, blocksToRequest, entriesToBlocks, fitRange, floorTo, localIso, moveBlock, moveGap, removeBlock, removeGap, resizeBlock, resizeGap,
+  addBreak, blocksToRequest, dayNote, entriesToBlocks, fitRange, floorTo, localIso, moveBlock, moveGap, removeBlock, removeGap, resizeBlock, resizeGap,
   toHHMM, toMinutes, totals, validate, type Block,
 } from './dayTimeline'
 
@@ -124,6 +124,16 @@ describe('API conversion', () => {
     expect(req[0]).toEqual({ id: 1, clockIn: localIso('2026-11-27', m('08:00')), clockOut: localIso('2026-11-27', m('12:00')), breakMinutes: 0 })
     expect(req[1]!.clockOut).toBeUndefined()
     expect(new Date(req[1]!.clockIn).getHours()).toBe(12)
+    expect('notes' in req[0]!).toBe(false)
+  })
+  it('puts a changed day note on the first block and clears its old place', () => {
+    const entries = [{ id: 1, notes: null }, { id: 2, notes: ' Arzt ' }]
+    const note = dayNote(entries)
+    expect(note).toEqual({ text: ' Arzt ', fromId: 2 })
+    const blocks = [block('08:00', '12:00', { id: 1 }), block('13:00', '16:00', { id: 2 }), block('16:30', '17:00')]
+    const req = blocksToRequest('2026-11-27', blocks, { ...note, text: 'Arzt 9 Uhr ' })
+    expect(req.map(r => r.notes)).toEqual(['Arzt 9 Uhr', '', undefined])
+    expect(dayNote([])).toEqual({ text: '', fromId: undefined })
   })
 })
 

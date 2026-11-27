@@ -2247,6 +2247,9 @@ components:
           type: integer
           default: 0
           minimum: 0
+        notes:
+          type: string
+          description: Omit to keep the notes of an existing entry; an empty string clears them
 
     ReplaceDayEntriesRequest:
       type: object

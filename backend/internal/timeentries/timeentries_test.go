@@ -291,6 +291,25 @@ func TestShouldSplitEntryKeepingIDNotesAndBreak(t *testing.T) {
 		t.Fatal(stored)
 	}
 }
+func TestShouldSetAndClearNotes(t *testing.T) {
+	s, r, uid, _ := setup(t)
+	e := insert(t, r, uid, day(), 8, 12, 0, ptr("alt"))
+	first := block(8, 12)
+	first.Id, first.Notes = ptr(e.ID), ptr("neu")
+	second := block(13, 16)
+	second.Notes = ptr("zweiter")
+	out, err := s.ReplaceDay(ctx, uid, day(), []api.DayBlock{first, second})
+	check(t, err)
+	if out[0].Notes == nil || *out[0].Notes != "neu" || out[1].Notes == nil || *out[1].Notes != "zweiter" {
+		t.Fatal(out)
+	}
+	first.Notes, second.Id, second.Notes = ptr(""), ptr(out[1].ID), nil
+	out, err = s.ReplaceDay(ctx, uid, day(), []api.DayBlock{first, second})
+	check(t, err)
+	if out[0].Notes != nil || out[1].Notes == nil || *out[1].Notes != "zweiter" {
+		t.Fatal(out)
+	}
+}
 func TestShouldDeleteUnreferencedEntriesAndEmptyListDeletesAll(t *testing.T) {
 	s, r, uid, _ := setup(t)
 	keep := insert(t, r, uid, day(), 8, 9, 0, nil)

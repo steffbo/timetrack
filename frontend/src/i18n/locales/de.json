@@ -112,6 +112,8 @@
   "dayTimeline": {
     "finishTitle": "Feierabend",
     "newTitle": "Zeit erfassen",
+    "note": "Notiz",
+    "notePlaceholder": "Notiz zum Tag",
     "editDay": "Tag bearbeiten",
     "rounded": "jetzt {now} → Ende abgerundet auf {end}",
     "breakQuestion": "Pause heute?",

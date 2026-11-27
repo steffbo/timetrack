@@ -183,6 +183,7 @@ type dayBlock struct {
 	brk   int
 	end   *time.Time
 	entry *Entry
+	notes *string // nil keeps the entry's notes, "" clears them
 }
 
 // ReplaceDay makes the stored entries of one local date match the given blocks in one transaction.
@@ -207,7 +208,7 @@ func (s Service) ReplaceDay(ctx context.Context, uid int64, date time.Time, bloc
 			if in.Format(time.DateOnly) != dayStr {
 				return httpx.InvalidArgument("Checkin-Zeit liegt nicht am angegebenen Datum")
 			}
-			plan := dayBlock{in: in, brk: 0}
+			plan := dayBlock{in: in, brk: 0, notes: b.Notes}
 			if b.BreakMinutes != nil {
 				plan.brk = *b.BreakMinutes
 			}
@@ -283,6 +284,12 @@ func (s Service) ReplaceDay(ctx context.Context, uid int64, date time.Time, bloc
 				e = *p.entry
 			}
 			e.EntryDate, e.ClockIn, e.ClockOut, e.BreakMinutes = p.in, p.in, p.end, p.brk
+			if p.notes != nil {
+				e.Notes = p.notes
+				if *p.notes == "" {
+					e.Notes = nil
+				}
+			}
 			saved, err := repo.Save(ctx, e, s.Clock.Now())
 			if err != nil {
 				return err

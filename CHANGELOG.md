@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Day timeline notes**: A note icon in the timeline dialog opens a note for the day; the icon is
+  highlighted when the day has a note. `DayBlock` accepts optional `notes`.
 - **Day timeline**: Breaks are gaps between work blocks. Clocking out opens an end-of-day dialog
   (end rounded down to 5 minutes, "Break today? None / Standard / Custom"); blocks and breaks can be
   dragged, a click into a block adds a 30-minute break. The today card shows the day as a timeline
