@@ -84,6 +84,19 @@ func (s *Server) DeleteTimeEntry(ctx context.Context, r api.DeleteTimeEntryReque
 	}
 	return api.DeleteTimeEntry204Response{}, nil
 }
+func (s *Server) ReplaceDayEntries(ctx context.Context, r api.ReplaceDayEntriesRequestObject) (
+	api.ReplaceDayEntriesResponseObject, error) {
+	p, _ := auth.Current(ctx)
+	entries, err := s.entriesService().ReplaceDay(ctx, p.ID, r.Date.Time, r.Body.Blocks)
+	if err != nil {
+		return nil, err
+	}
+	out := []api.TimeEntryResponse{}
+	for _, e := range entries {
+		out = append(out, e.Response())
+	}
+	return api.ReplaceDayEntries200JSONResponse(out), nil
+}
 func (s *Server) UpdateTimeEntry(ctx context.Context, r api.UpdateTimeEntryRequestObject) (
 	api.UpdateTimeEntryResponseObject, error) {
 	p, _ := auth.Current(ctx)

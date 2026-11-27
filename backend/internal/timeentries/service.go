@@ -38,7 +38,8 @@ func (s Service) ClockIn(ctx context.Context, uid int64, notes *string) (out Ent
 		if !errors.Is(e, pgx.ErrNoRows) {
 			return e
 		}
-		now := clock.LocalTimestamp(s.Clock.Now())
+		// Clock-in is floored to 5-minute steps; the wall-clock values are UTC-based, so Truncate aligns them.
+		now := clock.LocalTimestamp(s.Clock.Now()).Truncate(5 * time.Minute)
 		entry := Entry{UserID: uid, EntryDate: now, ClockIn: now, EntryType: "WORK", Notes: notes}
 		out, e = r.Save(ctx, entry, s.Clock.Now())
 		return e
@@ -174,6 +175,128 @@ func (s Service) Delete(ctx context.Context, uid, id int64) error {
 		(conflictwarnings.Detector{Clock: s.Clock}).CleanupForTimeEntry(ctx, tx, id)
 		return nil
 	})
+}
+
+// dayBlock is a validated block of a ReplaceDay request; entry is the existing row it updates, if any.
+type dayBlock struct {
+	in    time.Time
+	brk   int
+	end   *time.Time
+	entry *Entry
+}
+
+// ReplaceDay makes the stored entries of one local date match the given blocks in one transaction.
+// Blocks with an id update that entry, blocks without id create one, and entries of the date that
+// are not referenced are deleted. The returned entries are sorted by clock-in ascending.
+func (s Service) ReplaceDay(ctx context.Context, uid int64, date time.Time, blocks []api.DayBlock) (
+	out []Entry, err error,
+) {
+	day := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, time.UTC)
+	dayStr := day.Format(time.DateOnly)
+	todayStr := clock.LocalTimestamp(s.Clock.Now()).Format(time.DateOnly)
+	err = db.Transaction(ctx, s.Pool, func(tx pgx.Tx) error {
+		repo := Repository{tx}
+		existing, e := repo.List(ctx, uid, &day, &day)
+		if e != nil {
+			return e
+		}
+		plans := make([]dayBlock, 0, len(blocks))
+		seen := map[int64]bool{}
+		for i, b := range blocks {
+			in := clock.LocalTimestamp(b.ClockIn.In(time.Local))
+			if in.Format(time.DateOnly) != dayStr {
+				return httpx.InvalidArgument("Checkin-Zeit liegt nicht am angegebenen Datum")
+			}
+			plan := dayBlock{in: in, brk: 0}
+			if b.BreakMinutes != nil {
+				plan.brk = *b.BreakMinutes
+			}
+			if plan.brk < 0 {
+				return httpx.InvalidArgument("Pausenzeit darf nicht negativ sein")
+			}
+			if b.ClockOut != nil {
+				end := clock.LocalTimestamp(b.ClockOut.In(time.Local))
+				if !end.After(in) {
+					return httpx.InvalidArgument("Clock out time must be after clock in time")
+				}
+				if end.Format(time.DateOnly) != dayStr {
+					return httpx.InvalidArgument("Checkout-Zeit liegt nicht am angegebenen Datum")
+				}
+				plan.end = &end
+			} else {
+				if i != len(blocks)-1 {
+					return httpx.InvalidArgument("Nur der letzte Block darf ohne Checkout sein")
+				}
+				if dayStr != todayStr {
+					return httpx.InvalidArgument("Ein Block ohne Checkout ist nur für heute erlaubt")
+				}
+			}
+			if i > 0 {
+				prev := plans[i-1]
+				if in.Before(prev.in) {
+					return httpx.InvalidArgument("Blöcke müssen nach Checkin-Zeit sortiert sein")
+				}
+				if prev.end == nil || in.Before(*prev.end) {
+					return httpx.InvalidArgument("Blöcke dürfen sich nicht überschneiden")
+				}
+			}
+			if b.Id != nil {
+				if seen[*b.Id] {
+					return httpx.InvalidArgument(fmt.Sprintf("Zeiteintrag mehrfach angegeben: %d", *b.Id))
+				}
+				seen[*b.Id] = true
+				prior, err := owned(ctx, repo, uid, *b.Id, "bearbeiten")
+				if err != nil {
+					return err
+				}
+				if prior.EntryDate.Format(time.DateOnly) != dayStr {
+					return httpx.InvalidArgument(
+						fmt.Sprintf("Zeiteintrag gehört nicht zum angegebenen Datum: %d", *b.Id))
+				}
+				plan.entry = &prior
+			}
+			plans = append(plans, plan)
+		}
+		// Only one open entry may exist; an open entry on another date would remain next to a new one.
+		if len(plans) > 0 && plans[len(plans)-1].end == nil {
+			active, e := repo.Active(ctx, uid)
+			if e == nil && active.EntryDate.Format(time.DateOnly) != dayStr {
+				return httpx.InvalidArgument(
+					"Cannot create manual entry while an active session exists. Please clock out first.")
+			}
+			if e != nil && !errors.Is(e, pgx.ErrNoRows) {
+				return e
+			}
+		}
+		for _, ex := range existing {
+			if !seen[ex.ID] {
+				if err := repo.Delete(ctx, ex.ID); err != nil {
+					return err
+				}
+				(conflictwarnings.Detector{Clock: s.Clock}).CleanupForTimeEntry(ctx, tx, ex.ID)
+			}
+		}
+		out = []Entry{}
+		for _, p := range plans {
+			e := Entry{UserID: uid, EntryType: "WORK"}
+			if p.entry != nil {
+				e = *p.entry
+			}
+			e.EntryDate, e.ClockIn, e.ClockOut, e.BreakMinutes = p.in, p.in, p.end, p.brk
+			saved, err := repo.Save(ctx, e, s.Clock.Now())
+			if err != nil {
+				return err
+			}
+			if saved.ClockOut != nil {
+				if err := s.detectConflict(ctx, tx, saved); err != nil {
+					return err
+				}
+			}
+			out = append(out, saved)
+		}
+		return nil
+	})
+	return
 }
 func (s Service) detectConflict(ctx context.Context, q db.Querier, e Entry) error {
 	_, err := (conflictwarnings.Detector{Clock: s.Clock}).DetectAndCreateIfNeeded(ctx, q,

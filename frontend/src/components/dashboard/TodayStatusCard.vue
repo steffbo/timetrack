@@ -29,6 +29,15 @@
         </div>
       </div>
       
+      <!-- Today's blocks; gaps are breaks -->
+      <div v-if="todayBlocks.length" class="today-timeline">
+        <TimelineBar :blocks="todayBlocks" :now="activeEntry ? nowMinutes : undefined" />
+        <button class="edit-day-btn" @click="$emit('edit-day')">
+          <i class="pi pi-pencil"></i>
+          <span>{{ t('dayTimeline.editDay') }}</span>
+        </button>
+      </div>
+
       <!-- Active session indicator -->
       <div v-if="activeEntry" class="active-session">
         <span class="pulse-dot"></span>
@@ -107,6 +116,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { DailySummaryResponse, WorkingHoursResponse, TimeEntryResponse } from '@/api/generated'
+import TimelineBar from '@/components/dashboard/TimelineBar.vue'
+import { entriesToBlocks, minutesOfDay } from '@/utils/dayTimeline'
 
 const props = defineProps<{
   todaySummary: DailySummaryResponse | null
@@ -118,6 +129,7 @@ const props = defineProps<{
 defineEmits<{
   'clock-in': []
   'clock-out': []
+  'edit-day': []
   'cancel-entry': []
   'quick-entry': []
   'quick-clock-out': []
@@ -184,6 +196,16 @@ const dayTypeInfo = computed(() => {
   }
   
   return null
+})
+
+// Today's work entries (incl. the running one) as timeline blocks
+const nowMinutes = computed(() => minutesOfDay(new Date()))
+const todayBlocks = computed(() => {
+  const list = [...(props.todaySummary?.entries || [])]
+  const active = props.activeEntry
+  const today = props.todaySummary?.date
+  if (active && active.entryDate === today && !list.some(e => e.id === active.id)) list.push(active)
+  return entriesToBlocks(list, nowMinutes.value)
 })
 
 // Active session duration
@@ -399,6 +421,32 @@ const formatHours = (hours: number): string => {
   background: var(--tt-emerald-from);
 }
 
+/* Today's timeline */
+.today-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.edit-day-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--tt-bg-light);
+  border-radius: var(--tt-radius-sm);
+  background: none;
+  color: var(--tt-text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.edit-day-btn:hover {
+  color: var(--tt-text-primary);
+  background: var(--tt-bg-light);
+}
+
 /* Active session */
 .active-session {
   display: flex;
@@ -438,7 +486,7 @@ const formatHours = (hours: number): string => {
 /* Quick Actions */
 .quick-actions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--tt-spacing-xs);
   padding-top: var(--tt-spacing-sm);
   border-top: 1px solid var(--tt-bg-light);
@@ -461,6 +509,8 @@ const formatHours = (hours: number): string => {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+  min-width: 0;
+  text-align: center;
 }
 
 .action-btn i {

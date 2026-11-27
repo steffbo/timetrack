@@ -46,6 +46,12 @@ export function useDashboard() {
   const manualEntryNotes = ref('')
   const hasWorkingHoursForSelectedDay = ref(true)
 
+  // Day timeline dialog state (finish / edit / new)
+  const showDayTimeline = ref(false)
+  const dayTimelineMode = ref<'finish' | 'edit' | 'new'>('edit')
+  const dayTimelineDate = ref('')
+  const dayTimelineEntries = shallowRef<TimeEntryResponse[]>([])
+
   // Caches
   const dailySummaryCache = useCache<DailySummaryResponse>()
   // Cache for all public holidays (fetched once)
@@ -568,6 +574,49 @@ export function useDashboard() {
     }
   }
 
+  // Working day config of a YYYY-MM-DD date
+  const workingDayFor = (date: string) => {
+    if (!workingHours.value || !date) return null
+    const [y, m, d] = date.split('-').map(Number)
+    const wd = new Date(y!, m! - 1, d!).getDay() || 7
+    return workingHours.value.workingDays?.find(w => w.weekday === wd) || null
+  }
+  const dayTimelineWorkingDay = computed(() => workingDayFor(dayTimelineDate.value))
+
+  const openDayTimeline = (mode: 'finish' | 'edit' | 'new', date: string, entries: TimeEntryResponse[]) => {
+    dayTimelineMode.value = mode
+    dayTimelineDate.value = date
+    dayTimelineEntries.value = entries
+    showDayTimeline.value = true
+  }
+
+  // Today's work entries, including the running one
+  const todayWorkEntries = (): TimeEntryResponse[] => {
+    const list = [...(todaySummary.value?.entries || [])]
+    const active = activeEntry.value
+    if (active && !list.some(e => e.id === active.id)) list.push(active)
+    return list
+  }
+
+  // Clock out: today's running entry opens the finish dialog. A session left open on an earlier
+  // day keeps the old direct clock-out.
+  const clockOut = () => {
+    const today = formatDateString(new Date())
+    if (activeEntry.value && activeEntry.value.entryDate === today) {
+      openDayTimeline('finish', today, todayWorkEntries())
+      return
+    }
+    return clockOutNow()
+  }
+
+  const editToday = () => openDayTimeline('edit', formatDateString(new Date()), todayWorkEntries())
+
+  const handleDayTimelineSaved = async () => {
+    await loadActiveEntry()
+    await refreshDays([dayTimelineDate.value])
+    await calculateOvertime()
+  }
+
   // Clock out
   const clockOutNow = async () => {
     try {
@@ -592,7 +641,9 @@ export function useDashboard() {
     try {
       if (!workingHours.value) return
 
+      // End is now, floored to 5 minutes like clock-in
       const now = new Date()
+      now.setMinutes(Math.floor(now.getMinutes() / 5) * 5, 0, 0)
       const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay()
       const todayWorkingHours = workingHours.value.workingDays.find(wd => wd.weekday === dayOfWeek)
 
@@ -752,7 +803,22 @@ export function useDashboard() {
   }
 
   // Handle manual entry from calendar
+  // Opens the timeline with a proposal from the schedule; nothing is stored before Save.
   const handleManualEntryFromCalendar = async (payload: { date: string }) => {
+    if (!workingHours.value) {
+      try {
+        workingHours.value = await WorkingHoursService.getWorkingHours()
+      } catch (error) {
+        handleError(error, t('dashboard.defaultHoursError'))
+        return
+      }
+    }
+    openDayTimeline('new', payload.date, [])
+  }
+
+  // Classic manual entry form with notes; the calendar opens the timeline instead
+  // (DayBlock has no notes field yet).
+  const openManualEntryForm = async (payload: { date: string }) => {
     const date = new Date(payload.date)
     
     // Initialize date field
@@ -865,6 +931,11 @@ export function useDashboard() {
 
   // Handle edit all from calendar
   const handleEditAllFromCalendar = (payload: { date: string; entries: TimeEntryResponse[]; timeOffEntries: TimeOffResponse[] }) => {
+    // Work-only days use the timeline; days with time-off keep the classic editor
+    if (payload.entries.length > 0 && payload.timeOffEntries.length === 0) {
+      openDayTimeline('edit', payload.date, payload.entries)
+      return
+    }
     selectedDate.value = payload.date
     selectedEntries.value = payload.entries
     selectedTimeOffEntries.value = payload.timeOffEntries
@@ -1063,11 +1134,20 @@ export function useDashboard() {
     formatOvertime,
     clockInNow,
     clockOutNow,
+    clockOut,
+    editToday,
     quickClockOutNow,
+    showDayTimeline,
+    dayTimelineMode,
+    dayTimelineDate,
+    dayTimelineEntries,
+    dayTimelineWorkingDay,
+    handleDayTimelineSaved,
     cancelEntry,
     createQuickWorkEntry,
     handleQuickEntryFromCalendar,
     handleManualEntryFromCalendar,
+    openManualEntryForm,
     handleTimeOffFromCalendar,
     handleEditAllFromCalendar,
     handleQuickDeleteFromCalendar,

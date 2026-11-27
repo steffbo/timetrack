@@ -26,7 +26,8 @@
           :active-entry="activeEntry"
           :has-today-working-hours="hasTodayWorkingHours"
           @clock-in="clockInNow"
-          @clock-out="clockOutNow"
+          @clock-out="clockOut"
+          @edit-day="editToday"
           @cancel-entry="cancelEntry"
           @quick-entry="createQuickWorkEntry"
           @quick-clock-out="quickClockOutNow"
@@ -77,6 +78,16 @@
       :entries="selectedEntries"
       :time-off-entries="selectedTimeOffEntries"
       @saved="handleFormSaved"
+    />
+
+    <!-- Day timeline: finish, edit and new day -->
+    <DayTimelineDialog
+      v-model:visible="showDayTimeline"
+      :mode="dayTimelineMode"
+      :date="dayTimelineDate"
+      :entries="dayTimelineEntries"
+      :working-day="dayTimelineWorkingDay"
+      @saved="handleDayTimelineSaved"
     />
 
     <!-- Manual Entry Dialog -->
@@ -195,6 +206,7 @@ import { useDashboard } from '@/composables/useDashboard'
 import MonthlyCalendar from '@/components/dashboard/MonthlyCalendar.vue'
 import TimeOffQuickForm from '@/components/dashboard/TimeOffQuickForm.vue'
 import DayEntriesEditor from '@/components/dashboard/DayEntriesEditor.vue'
+import DayTimelineDialog from '@/components/dashboard/DayTimelineDialog.vue'
 import TodayStatusCard from '@/components/dashboard/TodayStatusCard.vue'
 import TomorrowPreviewCard from '@/components/dashboard/TomorrowPreviewCard.vue'
 import WeeklyOverviewCard from '@/components/dashboard/WeeklyOverviewCard.vue'
@@ -242,8 +254,15 @@ const {
   loadNextVacation,
   calculateOvertime,
   clockInNow,
-  clockOutNow,
+  clockOut,
+  editToday,
   quickClockOutNow,
+  showDayTimeline,
+  dayTimelineMode,
+  dayTimelineDate,
+  dayTimelineEntries,
+  dayTimelineWorkingDay,
+  handleDayTimelineSaved,
   cancelEntry,
   createQuickWorkEntry,
   handleQuickEntryFromCalendar,

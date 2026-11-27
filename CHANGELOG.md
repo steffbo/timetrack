@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Day timeline**: Breaks are gaps between work blocks. Clocking out opens an end-of-day dialog
+  (end rounded down to 5 minutes, "Break today? None / Standard / Custom"); blocks and breaks can be
+  dragged, a click into a block adds a 30-minute break. The today card shows the day as a timeline
+  with "Edit day"; the calendar opens the timeline for work-only days and for new days.
+- `PUT /api/time-entries/days/{date}` replaces all entries of a day in one transaction.
+
+### Changed
+- Clock-in and quick clock-out round down to 5 minutes. Quick clock-out stays one click.
+- Monthly report: break = breaks stored in entries plus gaps between the day's entries.
+- Old entries keep their stored break; the timeline shows it as a badge.
+
 ### Fixed
+- Today card no longer overflows on narrow phones when three actions are shown.
 - **Login after domain change**: The production frontend now calls the API on its own origin instead of
   the hard-coded `https://zeit.remer.cc`, so login works under `zeit.home.remer.cc`
 

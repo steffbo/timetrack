@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -107,6 +108,15 @@ func (s Service) Entries(ctx context.Context, uid int64, year, month int) ([]Dai
 				}
 				if h := e.HoursWorked(); h != nil {
 					total += *h
+				}
+			}
+			// Time between consecutive completed entries counts as break as well.
+			sort.SliceStable(day, func(i, j int) bool { return day[i].ClockIn.Before(day[j].ClockIn) })
+			for i := 1; i < len(day); i++ {
+				if prev := day[i-1]; prev.ClockOut != nil {
+					if gap := day[i].ClockIn.Sub(*prev.ClockOut); gap > 0 {
+						r.BreakMinutes += int(gap / time.Minute)
+					}
 				}
 			}
 			if r.Notes == nil {

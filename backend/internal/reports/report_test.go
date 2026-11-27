@@ -82,13 +82,13 @@ func TestReportTimezoneBreaksActiveAndDateGrouping(t *testing.T) {
 	}
 	e := entries[5]
 	if e.StartTime.Format("15:04") != "09:00" || e.EndTime.Format("15:04") != "18:00" ||
-		e.BreakMinutes != 45 || *e.TotalHours != 7.25 || *e.ExpectedHours != 8 || *e.Overtime != -.75 ||
+		e.BreakMinutes != 105 || *e.TotalHours != 7.25 || *e.ExpectedHours != 8 || *e.Overtime != -.75 ||
 		e.Notes == nil || *e.Notes != "first" {
 		t.Fatal(e)
 	}
 	e = entries[6]
 	if e.StartTime == nil || e.StartTime.Format("15:04") != "09:00" || e.EndTime != nil ||
-		e.TotalHours != nil || e.Overtime != nil || e.BreakMinutes != 15 {
+		e.TotalHours != nil || e.Overtime != nil || e.BreakMinutes != 75 {
 		t.Fatal(e)
 	}
 	if entries[7].StartTime.Format("15:04") != "00:00" || entries[7].EndTime.Format("15:04") != "02:00" {
@@ -142,6 +142,32 @@ func TestReportDayTypesNotesPriorityAndExemptions(t *testing.T) {
 	if *entries[5].Notes != "time off wins" || *entries[6].Notes != "entry used when off note null" {
 		t.Fatal(entries)
 	}
+}
+func TestReportCountsGapsBetweenEntriesAsBreak(t *testing.T) {
+	svc, uid := setup(t)
+	d := date("2030-01-14")
+	r := te.Repository{DB: h.Pool}
+	for _, c := range []struct {
+		in, out time.Duration
+		brk     int
+	}{{8 * time.Hour, 12 * time.Hour, 15}, {12*time.Hour + 30*time.Minute, 16 * time.Hour, 0}} {
+		out := d.Add(c.out)
+		_, err := r.Save(ctx, te.Entry{UserID: uid, EntryDate: d, ClockIn: d.Add(c.in), ClockOut: &out,
+			BreakMinutes: c.brk, EntryType: "WORK"}, d)
+		check(t, err)
+	}
+	entries, err := svc.Entries(ctx, uid, 2030, 1)
+	check(t, err)
+	for _, e := range entries {
+		if !e.Date.Equal(d) {
+			continue
+		}
+		if e.BreakMinutes != 45 || e.TotalHours == nil || *e.TotalHours != 7.25 {
+			t.Fatalf("break %d, total %v", e.BreakMinutes, e.TotalHours)
+		}
+		return
+	}
+	t.Fatal("day 2030-01-14 missing")
 }
 func TestCSVExactBytesAndDistinctExpectedTotals(t *testing.T) {
 	start, end := date("2025-03-03").Add(9*time.Hour), date("2025-03-03").Add(17*time.Hour)

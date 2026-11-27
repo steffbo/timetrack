@@ -108,6 +108,33 @@ func TestHTTPContract(t *testing.T) {
 	}
 }
 
+func TestReplaceDayEntriesHTTP(t *testing.T) {
+	h.Reset(t)
+	pw := "password"
+	uid := h.User(t, "replace@test.local", domain.User, &pw)
+	_, err := h.Pool.Exec(ctx, `INSERT INTO working_hours(user_id,weekday,hours,is_working_day)
+ SELECT $1,n,8,n<6 FROM generate_series(1,7)n`, uid)
+	check(t, err)
+	_, srv := h.Server(t, clock.Fixed{Time: now})
+	session := testutil.Login(t, srv.URL, "replace@test.local", pw)
+	url := "/api/time-entries/days/2030-01-14"
+	valid := api.ReplaceDayEntriesRequest{Blocks: []api.DayBlock{block(8, 12), block(12.5, 17)}}
+	status, b := testutil.Request(t, srv.URL, "PUT", url, session.AccessToken, valid)
+	var entries []api.TimeEntryResponse
+	check(t, json.Unmarshal(b, &entries))
+	if status != 200 || len(entries) != 2 || *entries[0].HoursWorked != 4 {
+		t.Fatalf("%d %s", status, b)
+	}
+	overlap := api.ReplaceDayEntriesRequest{Blocks: []api.DayBlock{block(8, 12), block(11, 13)}}
+	status, b = testutil.Request(t, srv.URL, "PUT", url, session.AccessToken, overlap)
+	if status != 400 || !strings.Contains(string(b), `"code":"INVALID_ARGUMENT"`) {
+		t.Fatalf("%d %s", status, b)
+	}
+	if status, b = testutil.Request(t, srv.URL, "PUT", url, "", valid); status != 401 {
+		t.Fatalf("%d %s", status, b)
+	}
+}
+
 func TestSummaryTimeOffRecurrenceExemptionsAndConflictCleanup(t *testing.T) {
 	s, r, uid, _ := setup(t)
 	var rule int64
