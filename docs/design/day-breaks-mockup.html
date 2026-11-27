@@ -273,14 +273,20 @@ function addPause(m, t, len, exact) {
   return true;
 }
 function moveWork(m, i, d) {
-  const b = m.work[i], lo = i > 0 ? m.work[i - 1].e + 5 : 0, hi = i < m.work.length - 1 ? m.work[i + 1].s - 5 : 1440;
+  const b = m.work[i], lo = i > 0 ? m.work[i - 1].e + 5 : m.lo, hi = i < m.work.length - 1 ? m.work[i + 1].s - 5 : m.hi;
   d = Math.max(lo - b.s, Math.min(hi - b.e, d));
   b.s += d; b.e += d;
 }
 function resizeWork(m, i, edge, d) {
   const b = m.work[i];
-  if (edge === 'l') b.s = Math.max(i > 0 ? m.work[i - 1].e + 5 : 0, Math.min(b.e - 15, b.s + d));
-  else b.e = Math.min(i < m.work.length - 1 ? m.work[i + 1].s - 5 : 1440, Math.max(b.s + 15, b.e + d));
+  if (edge === 'l') b.s = Math.max(i > 0 ? m.work[i - 1].e + 5 : m.lo, Math.min(b.e - 15, b.s + d));
+  else b.e = Math.min(i < m.work.length - 1 ? m.work[i + 1].s - 5 : m.hi, Math.max(b.s + 15, b.e + d));
+}
+// blocks stop at the visible edge while dragging; afterwards the bar grows by an hour
+// so the next drag can go further (00:00–24:00 at most)
+function fitRange(m) {
+  while (m.work[0].s - m.lo < 30 && m.lo > 0) m.lo -= 60;
+  while (m.hi - m.work.at(-1).e < 30 && m.hi < 1440) m.hi += 60;
 }
 function moveGap(m, i, d) {
   const a = m.work[i - 1], b = m.work[i];
@@ -341,6 +347,7 @@ function selBar(m) {
 function renderModal() {
   const m = S.modal;
   if (!m) { $('#modal').innerHTML = ''; return; }
+  if (!drag) fitRange(m);
   const start = m.work[0].s, end = m.work.at(-1).e;
   const net = m.work.reduce((a, b) => a + b.e - b.s, 0), pause = end - start - net, delta = net - TARGET;
   const title = m.kind === 'finish' ? 'Feierabend · ' + dayLabel(m.d) : (m.isNew ? 'Zeit erfassen · ' : '') + dayLabel(m.d);
